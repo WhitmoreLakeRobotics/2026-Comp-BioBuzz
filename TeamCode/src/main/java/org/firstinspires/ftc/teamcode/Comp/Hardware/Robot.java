@@ -6,6 +6,8 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.ivy.Command;
 
 /**
@@ -54,6 +56,7 @@ public class Robot extends BaseHardware {
         // servo is present (wrong robot). Uncomment it then.
         //CommonLogic.NotRobotCheck(this.hardwareMap, "TransS", "Competition");
         // drivetrain
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
         driveTrain.hardwareMap = this.hardwareMap;
         driveTrain.telemetry = this.telemetry;
         driveTrain.init();
