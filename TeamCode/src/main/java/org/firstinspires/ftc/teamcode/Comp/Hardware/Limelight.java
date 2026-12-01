@@ -71,6 +71,9 @@ public class Limelight extends BaseHardware{
     private double[] hiveBaseline = null; // MJD: field x,y of the hive tag at the first launch
     private int hiveBaselineId = -1; // MJD: which tag the baseline belongs to (only that tag is compared later)
     private int hiveNowId = -1; // MJD: id of the tag hiveNow came from
+    private final java.util.HashMap<Integer, double[]> hiveBaselines = new java.util.HashMap<>(); // MJD: field x,y of every hive tag at the first launch
+    private long baselineEndMs = 0; // MJD
+    public static double BASELINE_WINDOW_MS = 1000; // MJD: after the first launch, keep adding hive tags to the baseline for this long
     private double alignTagTimeMs = 0; // MJD: when the aim point was last updated
     public static double ALIGN_HOLD_MS = 0;          // MJD: drop the remembered aim point after this long without a tag (0 = keep it forever)
     public static double NORMAL_DEADBAND_DEG = 8;    // MJD: tag turn smaller than this counts as straight on (the angle is noisy there)
@@ -255,6 +258,8 @@ public class Limelight extends BaseHardware{
     // MJD: remember where the hive is RIGHT NOW (first tag frame after this call). Call it at the first launch.
     public void armHiveBaseline() { // MJD
         hiveBaseline = null; // MJD
+        hiveBaselines.clear(); // MJD
+        baselineEndMs = 0; // MJD
         baselinePending = true; // MJD
     } // MJD
 
@@ -422,33 +427,67 @@ public class Limelight extends BaseHardware{
     //}
 
     private void updateHive() { // MJD
+        // MJD: old single-tag version, kept for reference
+        //hiveNow = null; // MJD
+        //if (robotPose != null && result != null && result.isValid() && result.getFiducialResults() != null) { // MJD
+        //    for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
+        //        //if (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID) { // MJD: old, took whichever tag was first in the list, so it could be a different tag than the baseline
+        //        boolean idOk = (hiveBaseline != null && !baselinePending) // MJD: after the baseline, compare the SAME tag only
+        //                ? f.getFiducialId() == hiveBaselineId // MJD
+        //                : (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID); // MJD
+        //        if (idOk) { // MJD
+        //            hiveNow = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
+        //            hiveNowId = f.getFiducialId(); // MJD
+        //            break; // MJD
+        //        } // MJD
+        //    } // MJD
+        //} // MJD
+
+        //HiveState raw = HiveState.UNKNOWN; // MJD
+        //if (hiveNow != null) { // MJD
+        //    if (baselinePending) { // MJD
+        //        hiveBaseline = hiveNow; // MJD
+        //        hiveBaselineId = hiveNowId; // MJD
+        //        baselinePending = false; // MJD
+        //    } // MJD
+        //    if (hiveBaseline != null) { // MJD
+        //        double moved = Math.hypot(hiveNow[0] - hiveBaseline[0], hiveNow[1] - hiveBaseline[1]); // MJD
+        //        raw = (moved <= HIVE_MOVE_TOL_IN) ? HiveState.UPRIGHT : HiveState.TIPPED; // MJD
+        //        telemetry.addData("Hive moved (in)", "%.1f", moved); // MJD
+        //    } // MJD
+        //} // MJD
+
         hiveNow = null; // MJD
+        double bestMoved = Double.MAX_VALUE; // MJD
+        if (baselinePending && baselineEndMs > 0 && System.currentTimeMillis() > baselineEndMs) { // MJD
+            baselinePending = false; // MJD: the capture window is over
+        } // MJD
         if (robotPose != null && result != null && result.isValid() && result.getFiducialResults() != null) { // MJD
             for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
-                //if (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID) { // MJD: old, took whichever tag was first in the list, so it could be a different tag than the baseline
-                boolean idOk = (hiveBaseline != null && !baselinePending) // MJD: after the baseline, compare the SAME tag only
-                        ? f.getFiducialId() == hiveBaselineId // MJD
-                        : (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID); // MJD
-                if (idOk) { // MJD
-                    hiveNow = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
-                    hiveNowId = f.getFiducialId(); // MJD
-                    break; // MJD
+                int id = f.getFiducialId(); // MJD
+                if (partnerOf(id) < 0) { continue; } // MJD: hive tags only (31/32, 35/36, 39/40, 43/44)
+                if (HIVE_TAG_ID >= 0 && id != HIVE_TAG_ID) { continue; } // MJD
+                double[] pos = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
+                if (baselinePending) { // MJD: right after the first launch, remember EVERY hive tag we see
+                    if (baselineEndMs == 0) { baselineEndMs = System.currentTimeMillis() + (long) BASELINE_WINDOW_MS; } // MJD
+                    if (!hiveBaselines.containsKey(id)) { hiveBaselines.put(id, pos); } // MJD
+                    if (hiveBaseline == null) { hiveBaseline = pos; hiveBaselineId = id; } // MJD
+                    hiveNow = pos; // MJD
+                    bestMoved = 0; // MJD
+                } else { // MJD: later, compare any hive tag we have a baseline for; the one that moved least decides
+                    double[] b = hiveBaselines.get(id); // MJD
+                    if (b != null) { // MJD
+                        double mv = Math.hypot(pos[0] - b[0], pos[1] - b[1]); // MJD
+                        if (mv < bestMoved) { bestMoved = mv; hiveNow = pos; hiveNowId = id; } // MJD
+                    } // MJD
                 } // MJD
             } // MJD
         } // MJD
 
         HiveState raw = HiveState.UNKNOWN; // MJD
         if (hiveNow != null) { // MJD
-            if (baselinePending) { // MJD
-                hiveBaseline = hiveNow; // MJD
-                hiveBaselineId = hiveNowId; // MJD
-                baselinePending = false; // MJD
-            } // MJD
-            if (hiveBaseline != null) { // MJD
-                double moved = Math.hypot(hiveNow[0] - hiveBaseline[0], hiveNow[1] - hiveBaseline[1]); // MJD
-                raw = (moved <= HIVE_MOVE_TOL_IN) ? HiveState.UPRIGHT : HiveState.TIPPED; // MJD
-                telemetry.addData("Hive moved (in)", "%.1f", moved); // MJD
-            } // MJD
+            raw = (bestMoved <= HIVE_MOVE_TOL_IN) ? HiveState.UPRIGHT : HiveState.TIPPED; // MJD
+            telemetry.addData("Hive moved (in)", "%.1f (tag %d, %d baselines)", bestMoved, hiveNowId, hiveBaselines.size()); // MJD
         } // MJD
 
         // a new state has to hold for HIVE_CONFIRM_FRAMES loops before it counts (one noisy frame won't flip it)
