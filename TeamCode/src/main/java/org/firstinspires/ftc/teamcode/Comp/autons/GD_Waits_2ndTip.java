@@ -86,7 +86,7 @@ public class GD_Waits_2ndTip extends OpMode {
                 robot.driveTrain.cmdAtFollow(ToScore()), // MJD: drive to the score pose (LB); the hive check and launch happen from here
                 instant(() -> spinTimer.reset()),
                 //waitUntil(() -> robot.limelight.getHiveState() != Limelight.HiveState.UNKNOWN || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD: old, any reading ended the wait
-                waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD: give the camera time to see the hive in its original spot
+                waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > PARK_TIME_LEFT_SEC), // MJD: give the camera time to see the hive in its original spot
                 conditional( // MJD
                         //() -> robot.limelight.isHiveTipped(),   // MJD: old, a hive that was NOT seen counted as "not tipped" and we launched right away
                         () -> !robot.limelight.isHiveUpright(), // MJD: tipped = the tag is not back in its original spot (moved OR not visible)

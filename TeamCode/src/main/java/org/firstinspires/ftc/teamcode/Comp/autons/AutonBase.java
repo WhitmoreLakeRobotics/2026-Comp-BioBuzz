@@ -23,7 +23,7 @@ public class AutonBase {
 
     public static Pose LZstartPoseFD = Pf.of(8, 133, 90);
     public static Pose LZstartPose = Pf.of(59, 133.25, 90);
-    public static Pose LZscoreCenterPose = Pf.of(50, 126, 90);
+    public static Pose LZscoreCenterPose = Pf.of(55, 128, 90);// x was 50 y was 126
     public static Pose LZscorePoseFD = Pf.of(20, 125, 90);
     public static Pose LZscorePose2 = Pf.of(58, 109, 90);
     public static Pose LZparkPose = Pf.of(13, 120, 0);
