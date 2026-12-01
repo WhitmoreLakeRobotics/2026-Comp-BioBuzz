@@ -17,6 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configurable // MJD
@@ -107,6 +108,23 @@ public class Limelight extends BaseHardware{
     private boolean cmdComplete = true;
     private Mode CurrentMode = Mode.STOP;
 
+    // NAJ experimenting with tags. If correct tag is visible based on the position of the robot
+    // Don't care where it started or if it moved, just if a valid one is in view.
+    // Which hive tags we expect depends on which end of the field the robot is on:
+    // if pose(y) < ROBOT_BOTTOM_LIMIT then check for BOTTOMTAGS lines marked with NAJ Tag Exp
+    //   robot Y > SROBOT_TOP_LIMIT  -> look for BOTTOM_TAG_IDS
+    //   in between, no pose, or no fresh camera frame -> UNKNOWN
+    private int ROBOT_TOP_LIMIT = 90; //NAJ Tag Exp
+    private int ROBOT_BOTTOM_LIMIT = 60; //NAJ Tag Exp
+    private int[] TOP_TAG_IDS = {30,31,32,33,38,39,40,41}; //NAJ Tag Exp
+    private int[] BOTTOM_TAG_IDS  = {34,35,36,37,42,43,44,45}; //NAJ Tag Exp
+    public enum SideTagState { UNKNOWN, TAG_SEEN, NO_TAG } //NAJ Tag Exp
+    public static int SIDE_CONFIRM_FRAMES = 3;        // NAJ Tag Expits own setting, separate from HIVE_CONFIRM_FRAMES
+    public static double SIDE_MAX_STALE_MS = 100; //NAJ Tag Exp
+    private SideTagState sideState = SideTagState.UNKNOWN;     //NAJ Tag Exp the confirmed answer
+    private SideTagState rawSideState = SideTagState.UNKNOWN;  //NAJ Tag Exp this frame's answer
+    private int rawSideFrames = 0; //NAJ Tag Exp
+    private int sideSeenId = -1; //NAJ Tag Exp
 
 
     /**
@@ -224,6 +242,7 @@ public class Limelight extends BaseHardware{
         }
         updateHive(); // MJD
         updateAlignTag(); // MJD
+        updateSideTags(); //NAJ Tag Exp experiment: is a tag from this end's list in view?
         telemetry.addData("Align tag known", alignTagField != null); // MJD
         telemetry.addData("Align tags used (1 or 2)", alignTagsSeen); // MJD
         if (alignTagField != null && alignTagRaw != null) { // MJD
@@ -552,6 +571,61 @@ public class Limelight extends BaseHardware{
     public enum Mode{
         STOP
     }
+
+
+    //// ---------------- SIDE TAG CHECK (experiment) ----------------
+    /// NAJ Tag Exp
+    private static boolean inList(int id, int[] list) { //NAJ Tag Exp
+        for (int x : list) { if (x == id) return true; } //NAJ Tag Exp
+        return false; //NAJ Tag Exp
+    } //NAJ Tag Exp
+
+    private void updateSideTags() { //NAJ Tag Exp
+        //NAJ Tag Exp 1. Which list applies, based on where the robot is
+        int[] expected = null; //NAJ Tag Exp
+        if (robotPose != null) { //NAJ Tag Exp
+            if (robotPose.y() > ROBOT_TOP_LIMIT ) expected = TOP_TAG_IDS;  //NAJ Tag Exp
+            else if (robotPose.y() < ROBOT_BOTTOM_LIMIT) expected = BOTTOM_TAG_IDS;  //NAJ Tag Exp
+        } //NAJ Tag Exp
+
+        //NAJ Tag Exp 2. This frame's answer
+        SideTagState raw = SideTagState.UNKNOWN;  //NAJ Tag Exp
+        sideSeenId = -1; //NAJ Tag Exp
+        telemetry.addData("top tags", TOP_TAG_IDS);
+        telemetry.addData(  "bottom tag[0]", BOTTOM_TAG_IDS[0]);
+       // telemetry.addData( "expected[0]",  expected[0]); // naj this errors on NULL if robot y btwn 60,90
+        if (expected != null && result != null && result.getStaleness() <= SIDE_MAX_STALE_MS) {  //NAJ Tag Exp
+            raw = SideTagState.NO_TAG;   //NAJ Tag Exp fresh frame: assume no tag from the list until we find one
+            telemetry.addData( "expected[0]",  expected[0]);
+            if (result.isValid() && result.getFiducialResults() != null) { //NAJ Tag Exp
+                for (LLResultTypes.FiducialResult f : result.getFiducialResults()) {    //NAJ do we really need to go through each result? Tag Exp every tag, not just the first
+                    if (inList(f.getFiducialId(), expected)) {  //NAJ Tag Exp
+                        raw = SideTagState.TAG_SEEN; //NAJ Tag Exp
+                        sideSeenId = f.getFiducialId(); //NAJ Tag Exp
+                        telemetry.addData("inside If Side tag seen", "%d", sideSeenId);//NAJ Tag Exp
+                        break; //NAJ Tag Exp
+                    } //NAJ Tag Exp
+                } //NAJ Tag Exp For loop
+            } //NAJ Tag Exp
+        } //NAJ Tag Exp
+
+        //NAJ Tag Exp Stability: a new answer must repeat SIDE_CONFIRM_FRAMES loops in a row before it counts
+        if (raw == rawSideState) { //NAJ Tag Exp
+            rawSideFrames++;//NAJ Tag Exp
+        } else {//NAJ Tag Exp
+            rawSideState = raw;//NAJ Tag Exp
+            rawSideFrames = 1;//NAJ Tag Exp
+        }//NAJ Tag Exp
+        if (rawSideFrames >= SIDE_CONFIRM_FRAMES) {//NAJ Tag Exp
+            sideState = raw;//NAJ Tag Exp
+        }
+
+        telemetry.addData("Side check raw / confirmed", "%s / %s", raw, sideState);//NAJ Tag Exp
+        telemetry.addData("Side tag seen / robot Y", "%d / %.1f", sideSeenId, robotPose != null ? robotPose.y() : -1.0);//NAJ Tag Exp
+    }
+    public SideTagState getSideTagState() { return sideState; } //NAJ Tag Exp
+    public boolean isSideTagSeen()    { return sideState == SideTagState.TAG_SEEN; } //NAJ Tag Exp
+    public boolean isSideTagMissing() { return sideState == SideTagState.NO_TAG; }//NAJ Tag Exp
 
 
 

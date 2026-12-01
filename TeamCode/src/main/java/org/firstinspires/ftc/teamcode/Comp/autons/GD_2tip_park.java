@@ -278,6 +278,7 @@ public class GD_2tip_park extends OpMode {
 
     @Override
     public void start() {
+
         robot.start();
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();

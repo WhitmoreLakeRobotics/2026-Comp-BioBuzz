@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
 // Starts next to on the flower on the LZ end goes a short distance up and go to score
 // flower then parks on the LZ corner of loading zone
 @Disabled
-@Autonomous(name = "LZ_2cycle_Inpark", group = "")
+@Autonomous(name = "LZ_2cycle_park", group = "")
 public class LZ_2cycle_Park extends OpMode {
 
     Robot robot = new Robot();
