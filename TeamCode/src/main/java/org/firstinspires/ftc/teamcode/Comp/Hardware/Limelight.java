@@ -32,7 +32,8 @@ public class Limelight extends BaseHardware{
 
     public static int LIMELIGHT_PIPELINE = 0;     // MJD: which Limelight pipeline to run (applies when the OpMode starts)
     public static int HIVE_TAG_ID = -1;          // MJD: -1 = use the first tag seen, otherwise only this tag ID
-    public static double HIVE_MOVE_TOL_IN = 3.0; // MJD: tag moved more than this (inches) = tipped
+    //public static double HIVE_MOVE_TOL_IN = 3.0; // MJD: old
+    public static double HIVE_MOVE_TOL_IN = 5.0; // MJD: tag moved more than this (inches) = tipped
     public static int HIVE_CONFIRM_FRAMES = 3;   // MJD: a new state must hold this many loops before it counts
     // MJD: where the camera sits on the robot (MEASURE THESE) and which way it points
     //public static double CAM_FORWARD_IN = 10.25;   // MJD: camera ahead of robot center (negative = behind)   // MJD: old value, measured from the intake in the wrong frame
@@ -68,6 +69,11 @@ public class Limelight extends BaseHardware{
     private HiveState rawHiveState = HiveState.UNKNOWN; // MJD
     private int rawHiveFrames = 0; // MJD
     private double[] hiveBaseline = null; // MJD: field x,y of the hive tag at the first launch
+    private int hiveBaselineId = -1; // MJD: which tag the baseline belongs to (only that tag is compared later)
+    private int hiveNowId = -1; // MJD: id of the tag hiveNow came from
+    private double alignTagTimeMs = 0; // MJD: when the aim point was last updated
+    public static double ALIGN_HOLD_MS = 0;          // MJD: drop the remembered aim point after this long without a tag (0 = keep it forever)
+    public static double NORMAL_DEADBAND_DEG = 8;    // MJD: tag turn smaller than this counts as straight on (the angle is noisy there)
     private boolean baselinePending = false; // MJD
     private double[] hiveNow = null; // MJD: latest field x,y of the hive tag
     private Pose robotPose = null; // MJD
@@ -282,6 +288,7 @@ public class Limelight extends BaseHardware{
                 : (NORMAL_ANGLE_SOURCE == 1) ? o.getPitch(AngleUnit.DEGREES) // MJD
                 : o.getRoll(AngleUnit.DEGREES); // MJD
         turnDeg = Math.atan2(Math.sin(Math.toRadians(turnDeg)), Math.cos(Math.toRadians(turnDeg))) * 180.0 / Math.PI; // MJD: wrap to +-180
+        if (Math.abs(turnDeg) < NORMAL_DEADBAND_DEG) { turnDeg = 0; } // MJD: almost straight on, ignore the noisy angle
         lastTagYawDeg = turnDeg; // MJD
         if (Math.abs(turnDeg) > BEHIND_MAX_TURN_DEG) { // MJD
             return tagField; // MJD: too steep, aim at the tag
@@ -383,6 +390,7 @@ public class Limelight extends BaseHardware{
                 alignTagsSeen = 2; // MJD
                 alignTagRaw = new double[]{mx, my}; // MJD
                 alignTagField = new double[]{mx + AIM_BEHIND_IN * px, my + AIM_BEHIND_IN * py}; // MJD
+                alignTagTimeMs = System.currentTimeMillis(); // MJD
                 lastBehindDirDeg = Math.toDegrees(Math.atan2(py, px)); // MJD
                 return; // MJD
             } // MJD
@@ -390,11 +398,16 @@ public class Limelight extends BaseHardware{
         alignTagsSeen = 1; // MJD
         alignTagRaw = t1; // MJD: only one tag
         alignTagField = aimPointBehindTag(closest.getTargetPoseCameraSpace(), t1); // MJD: behind it by AIM_BEHIND_IN, using the tag's own direction
+        alignTagTimeMs = System.currentTimeMillis(); // MJD
     } // MJD
 
-    public boolean alignHasTarget() { return alignTagField != null; } // MJD
-    public boolean hasClosestTag() { return alignTagField != null; } // MJD: same thing, clearer name
-    public double[] getClosestTagField() { return alignTagField; } // MJD: field x,y (in) of the closest positive tag, or null
+    private boolean alignFresh() { return alignTagField != null && (ALIGN_HOLD_MS <= 0 || System.currentTimeMillis() - alignTagTimeMs <= ALIGN_HOLD_MS); } // MJD
+    //public boolean alignHasTarget() { return alignTagField != null; } // MJD: old
+    public boolean alignHasTarget() { return alignFresh(); } // MJD
+    //public boolean hasClosestTag() { return alignTagField != null; } // MJD: old, never expired
+    public boolean hasClosestTag() { return alignFresh(); } // MJD: same thing, clearer name
+    //public double[] getClosestTagField() { return alignTagField; } // MJD: old
+    public double[] getClosestTagField() { return alignFresh() ? alignTagField : null; } // MJD: field x,y (in) of the closest positive tag, or null
 
     // MJD: the turn controller (getAlignTurnPower) moved to the AutoAlign class. Old version:
     //public double getAlignTurnPower(Pose robot) {
@@ -412,8 +425,13 @@ public class Limelight extends BaseHardware{
         hiveNow = null; // MJD
         if (robotPose != null && result != null && result.isValid() && result.getFiducialResults() != null) { // MJD
             for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
-                if (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID) { // MJD
+                //if (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID) { // MJD: old, took whichever tag was first in the list, so it could be a different tag than the baseline
+                boolean idOk = (hiveBaseline != null && !baselinePending) // MJD: after the baseline, compare the SAME tag only
+                        ? f.getFiducialId() == hiveBaselineId // MJD
+                        : (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID); // MJD
+                if (idOk) { // MJD
                     hiveNow = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
+                    hiveNowId = f.getFiducialId(); // MJD
                     break; // MJD
                 } // MJD
             } // MJD
@@ -423,6 +441,7 @@ public class Limelight extends BaseHardware{
         if (hiveNow != null) { // MJD
             if (baselinePending) { // MJD
                 hiveBaseline = hiveNow; // MJD
+                hiveBaselineId = hiveNowId; // MJD
                 baselinePending = false; // MJD
             } // MJD
             if (hiveBaseline != null) { // MJD

@@ -106,6 +106,8 @@ private TelemetryManager telemetryM;
             poseDriveCalled = true; // MJD
             robot.launcher.setPoseSpeedMode(true); // MJD: go to the pose launch speed the moment the button is pressed
             autoDriveTimer.reset(); // MJD: start the no-breakout window
+            robot.intake.cmdIntakeStop(); // MJD: the drive-to-position buttons turn the intake off
+            robot.overrideIntakeFull(); // MJD: so the full-sensor logic doesn't turn it back on
             Scheduler.schedule(DriveToCommand);
             if (SpinLauncher) {
                 robot.launcher.cmdLauncherForward();
