@@ -281,6 +281,14 @@ public class Robot extends BaseHardware {
                 instant(() -> tripleThreat.cmdCeaseFire())
         );
     }
+    /** Same as cmdLaunchVolley, but wraps it in a custom RPM for this one launch, then back to normal. */
+    public Command cmdLaunchVolleyAtRPM(double rpm, double ms) {
+        return sequential(
+                instant(() -> launcher.cmdsetRpmOverride(rpm)),
+                cmdLaunchVolley(ms),
+                instant(() -> launcher.cmdclearRpmOverride())
+        );
+    }
 
     // spinup launcher
      public Command cmdLaunchSpinup() {

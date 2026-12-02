@@ -98,6 +98,8 @@ public class Launcher extends BaseHardware {
         integral = 0;
         lastError = 0;
         launcherState = LauncherState.OFF;
+
+        rpmOverride = 0; //naj added to create thrid speed
     }
 
     // ---------------- COMMANDS ----------------
@@ -118,6 +120,9 @@ public class Launcher extends BaseHardware {
 
     // MJD: the speed the launcher should run at right now (normal, or the drive-to-pose speed)
     private double currentSpeedRPM() { // MJD
+        if (rpmOverride > 0) { //naj
+            return rpmOverride;  //naj one-launch speed wins over normal/pose speed
+        } //naj
         return (poseSpeedMode ? POSE_LAUNCHER_RPM : LAUNCHER_RPM) + RPM_OFFSET; // MJD
     } // MJD
 
@@ -244,6 +249,43 @@ public class Launcher extends BaseHardware {
     public double getBatteryVoltage() {
         return battery.getVoltage();
     }
+
+    // ---------------- ONE SHOT LAUNCH SPEED ----------------
+    // naj this section is to adjust the speed of the launcher for a singal volley
+    // naj this was requested to slow the launcher as it was overhooting when in front of the flower in Auton
+    public static double ONE_SHOT_RPM = 1500;   // lower speed for a single launch (tune in Panels)
+
+    // ---------------- STATE ----------------
+    private double rpmOverride = 0;              // 0 = no override, use the normal/pose speed
+
+
+
+
+    /** Run at a custom RPM until clearRpmOverride() is called. */
+    public void cmdsetRpmOverride(double rpm) {
+        rpmOverride = rpm;
+        retarget();
+    }
+
+    /** Go back to the normal (or pose) speed. */
+    public void cmdclearRpmOverride() {
+        cmdsetRpmOverride(0);
+    }
+
+    // If the launcher is running, move to the new speed right away and make it
+// earn AT_SPEED again, so nothing fires at the old speed.
+    private void retarget() {
+        if (targetRPM == 0) {
+            return;                              // off: the next cmdLauncherForward() uses the right speed
+        }
+        double newTarget = currentSpeedRPM();
+        if (newTarget != targetRPM) {
+            targetRPM = newTarget;
+            atSpeedTimer.reset();
+            launcherState = LauncherState.SPINNING_UP;
+        }
+    }
+    // naj end of ONE SHOT RPM
 
     // ---------------- ENUMS (keep at the end of the class) ----------------
 

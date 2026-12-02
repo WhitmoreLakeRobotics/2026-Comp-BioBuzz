@@ -53,24 +53,17 @@ public class LZ_Score_Park extends OpMode {
     }
 
     public Path pthPark() {
-        return Paths.line(ScorePoses.ScorePoseLT(),AutonBase.LZparkPose).constant(AutonBase.LZparkPose);
+        return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.LZparkPose).constant(AutonBase.LZparkPose);
     }
 
     protected Command cmdScorePark() {
-        // MJD: the score path is only ~2 in long, so the volley used to start right after PLAY, before the
-        // launcher was up to speed. TripleThreat then timed out (1.5 s), aborted, and nothing fired.
-        // Now we wait here (up to SPINUP_WAIT_MAX_SEC) for the launcher to reach speed first.
-        //return sequential(
-        //        robot.driveTrain.cmdAtFollow(pth1Score()),
-        //        robot.cmdLaunchVolley(4000),  // tune ms to finish all 4 pollen
-        //        robot.driveTrain.cmdAtFollow(pthPark())
-        //);
+
         return sequential( // MJD
-                robot.driveTrain.cmdAtFollow(pth1Forward()),
-                robot.driveTrain.cmdAtFollow(pth1Score()),
-                robot.cmdLaunchSpinup(),
-                // waitMs(10000), naj removed to replace with apriltag check
+                robot.driveTrain.cmdAtFollow(pth1Forward()), // move from beside flower to in front of it
+                robot.driveTrain.cmdAtFollow(pth1Score()), // moves to side LT score pose
+                // waitMs(10000), naj removed wait to replace with April tag check
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > AutonBase.HIVE_VERIFY_MAX_SEC), // MJD),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
+                waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > AutonBase.LAUNCH_TIMER), // MJD), // MJD
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
@@ -78,11 +71,7 @@ public class LZ_Score_Park extends OpMode {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ),
                 instant(() -> spinTimer.reset()), // MJD
-                waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > AutonBase.LAUNCH_TIMER), // MJD), // MJD
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),  // tune ms to finish all 4 pollen
-                robot.driveTrain.cmdAtFollow(pthPark()),
-                //robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),  // MJD: duplicate, removed (it fired from the park spot)
-                //robot.driveTrain.cmdAtFollow(pthPark()),        // MJD: duplicate, removed (path from park to park)
+                 robot.driveTrain.cmdAtFollow(pthPark()),
                 robot.cmdTripleThreatStop(),
                 robot.driveTrain.cmdHoldPos(AutonBase.LZparkPose),
                 robot.cmdStopIntakeFeeder()
@@ -115,7 +104,8 @@ public class LZ_Score_Park extends OpMode {
     @Override
     public void start() {
         robot.start();
-        robot.intake.cmdIntakeForward();
+        // robot.intake.cmdIntakeForward();
+        robot.cmdLaunchSpinup();
         auto = cmdScorePark();
         schedule(auto);
 
