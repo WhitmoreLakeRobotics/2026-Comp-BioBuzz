@@ -19,7 +19,7 @@ public class AutonBase {
     public static Pose GDstartPose = Pf.of(55.25, 12.25, 270);
     public static Pose GDscoreCenterPose = Pf.of(58, 16, 270);
     public static Pose GDparkPose = Pf.of(13, 92, 0);
-    public static Pose GDpickupPose = Pf.of(8,10.5,270); // pickup from the garden
+    public static Pose GDpickupPose = Pf.of(7.5,10.5,270); // pickup from the garden
 
     public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
     public static Pose LZstartPose = Pf.of(59, 133.25, 90);
@@ -32,7 +32,7 @@ public class AutonBase {
     public static Pose HiveflowerPose = Pf.of(35, 135, 250);
     public static Pose GDFlowerPose = Pf.of(10, 35, 160);
 //op=opponents
-    public static Pose GardenPose = Pf.of(9, 10, 270);
+    public static Pose GardenPose = Pf.of(9, 9, 270);
     public static Pose OpGDFlowerPose = Pf.of(130, 105, 73);
     public static Pose OpHiveFlowerPose = Pf.of(106, 13, 270);
     //public static Pose AltLZscorePose = Pf.of(9, 10, 270);
