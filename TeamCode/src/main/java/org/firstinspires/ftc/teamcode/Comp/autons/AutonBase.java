@@ -21,7 +21,7 @@ public class AutonBase {
     public static Pose GDparkPose = Pf.of(13, 92, 0);
     public static Pose GDpickupPose = Pf.of(8,10.5,270); // pickup from the garden
 
-    public static Pose LZstartPoseFD = Pf.of(8, 133, 90);
+    public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
     public static Pose LZstartPose = Pf.of(59, 133.25, 90);
     public static Pose LZscoreCenterPose = Pf.of(55, 128, 90);// x was 50 y was 126
     public static Pose LZscorePoseFD = Pf.of(20, 125, 90);

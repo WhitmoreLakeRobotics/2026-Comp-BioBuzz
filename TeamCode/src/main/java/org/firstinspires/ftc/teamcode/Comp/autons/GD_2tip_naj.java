@@ -245,8 +245,7 @@ public class GD_2tip_naj extends OpMode {
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
-                        instant(() -> {
-                        }) // MJD: tipped or tag not seen, skip the launch
+                        instant(() -> {}) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
                 robot.driveTrain.cmdAtFollow(limebackontrack()), // MJD: LB -> toscore, same for both outcomes
                 robot.driveTrain.cmdAtFollow(ToLaunch()), //naj Want to put in a check if the hive is upright or not?

@@ -1,12 +1,15 @@
 package org.firstinspires.ftc.teamcode.Comp.autons;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import static org.firstinspires.ftc.teamcode.Comp.autons.AutonBase.LZparkPose;
 import static org.firstinspires.ftc.teamcode.Comp.autons.AutonBase.LZscorePoseFD;
 import static org.firstinspires.ftc.teamcode.Comp.autons.AutonBase.LZstartPose;
+import static org.firstinspires.ftc.teamcode.Comp.autons.AutonBase.LZcornerstartPose;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
@@ -21,6 +24,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
+import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 
 @Autonomous
 public class CornerLZScore extends OpMode {
@@ -39,16 +43,18 @@ public class CornerLZScore extends OpMode {
 
 
 
-    private final Pose point1Control1 = Pf.of(45, 97, 0);
+    private final Pose toscore = Pf.of(30, 129, 0);
 
 
     public Path pthscore1() {
-        return Paths.line(LZstartPose,LZscorePoseFD).linear(LZstartPose, LZscorePoseFD);
+        return Paths.line(LZcornerstartPose, toscore).linear(LZcornerstartPose,toscore);
 
 
     }
-    public Path pthpark() {
-        return Paths.line(LZscorePoseFD,LZparkPose).linear(LZscorePoseFD,LZparkPose);
+    public Path pthscore2() {
+        return Paths.line(toscore,ScorePoses.ScorePoseLT()).linear(toscore,ScorePoses.ScorePoseLT());}
+    public Path pthpark(){
+        return Paths.line(ScorePoses.ScorePoseLT(),LZparkPose).linear(ScorePoses.ScorePoseLT(),LZparkPose);
     }
     private Command auto;
 
@@ -66,10 +72,14 @@ public class CornerLZScore extends OpMode {
     }
     protected Command cmdLZpark() {
         return sequential(
+                waitMs(3000),
                 robot.driveTrain.cmdAtFollow(pthscore1()),
                 instant(() -> spinTimer.reset()),
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC),
-                robot.cmdLaunchVolley(6000),
+                conditional( // MJD
+                        () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
+                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
+                        instant(() -> {})),
                 robot.driveTrain.cmdAtFollow(pthpark())
 
 
