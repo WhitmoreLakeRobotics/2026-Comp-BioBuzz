@@ -41,7 +41,7 @@ public class LZ_1tip_combo extends OpMode {
 
 
     public Path Score1(){
-        return Paths.line(AutonBase.LZparkPose,AutonBase.LZscoreCenterPose).linear(AutonBase.GDstartPose,AutonBase.GDscoreCenterPose);
+        return Paths.line(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose);
     }
 
    public Path Flower2pickup(){
@@ -83,7 +83,7 @@ public class LZ_1tip_combo extends OpMode {
 
     protected Command cmdRunComb(){
         return sequential(
-
+                waitUntil(() -> robot.limelight.isHiveTipped()),
                 robot.driveTrain.cmdAtFollow(Score1()),
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
                 robot.cmdCeaseFireSequence(),
