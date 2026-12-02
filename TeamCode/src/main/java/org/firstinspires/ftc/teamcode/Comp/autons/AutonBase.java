@@ -22,11 +22,12 @@ public class AutonBase {
     public static Pose GDpickupPose = Pf.of(7.5,10.5,270); // pickup from the garden
 
     public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
-    public static Pose LZstartPose = Pf.of(59, 133.25, 90);
-    public static Pose LZscoreCenterPose = Pf.of(55, 128, 90);// x was 50 y was 126
+    public static Pose LZstartPose = Pf.of(63, 133.25, 90);
+    public static Pose LZscoreCenterPose = Pf.of(60, 128, 90);// x was 50 y was 126
     public static Pose LZscorePoseFD = Pf.of(20, 125, 90);
     public static Pose LZscorePose2 = Pf.of(58, 109, 90);
     public static Pose LZparkPose = Pf.of(13, 120, 0);
+    public static Pose LZFrontFlowerPose = Pf.of(60, 125, 90);
 
 
     public static Pose HiveflowerPose = Pf.of(35, 135, 250);
@@ -47,6 +48,7 @@ public class AutonBase {
     public static final double LAUNCH_TIMER = 1500.0;
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
+    public static final double HIVE_VERIFY_MAX_SEC = 1.5;
 
 /* Changed class from Opmode to Object so these are not needed
 

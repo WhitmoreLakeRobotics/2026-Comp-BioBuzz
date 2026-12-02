@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Comp.autons;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant; // MJD
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil; // MJD
@@ -29,7 +30,7 @@ public class LZ_Score_Park extends OpMode {
     Robot robot = new Robot();
     private TelemetryManager telemetryM;
     private final ElapsedTime spinTimer = new ElapsedTime(); // MJD
-    private static final double SPINUP_WAIT_MAX_SEC = 4.0; // MJD: longest we wait for the launcher before firing anyway
+    //private static final double SPINUP_WAIT_MAX_SEC = 4.0; // MJD: longest we wait for the launcher before firing anyway
 
 
 
@@ -46,10 +47,10 @@ public class LZ_Score_Park extends OpMode {
 public static Pose actualyScore=pf.of(37,110,130);
 
     public Path pth1Forward() {
-        return Paths.line(AutonBase.LZstartPose, AutonBase.LZscoreCenterPose).constant(AutonBase.LZscoreCenterPose);
+        return Paths.line(AutonBase.LZstartPose, AutonBase.LZFrontFlowerPose).constant(AutonBase.LZFrontFlowerPose);
     }
     public Path pth1Score() {
-        return Paths.line(AutonBase.LZscoreCenterPose, ScorePoses.ScorePoseLT()).constant(ScorePoses.ScorePoseLT());
+        return Paths.line(AutonBase.LZFrontFlowerPose, ScorePoses.ScorePoseLT()).constant(ScorePoses.ScorePoseLT());
     }
 
     public Path pthPark() {
@@ -69,9 +70,15 @@ public static Pose actualyScore=pf.of(37,110,130);
                 robot.driveTrain.cmdAtFollow(pth1Forward()),
                 robot.driveTrain.cmdAtFollow(pth1Score()),
                 robot.cmdLaunchSpinup(),
-                waitMs(10000),
+               // waitMs(10000), naj removed to replace with apriltag check
+                waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > AutonBase.HIVE_VERIFY_MAX_SEC), // MJD),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
+                conditional( // MJD
+                        () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
+                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
+                        instant(() -> {}) // MJD: tipped or tag not seen, skip the launch
+                ),
                 instant(() -> spinTimer.reset()), // MJD
-                waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC), // MJD
+                waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > AutonBase.LAUNCH_TIMER), // MJD), // MJD
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),  // tune ms to finish all 4 pollen
                 robot.driveTrain.cmdAtFollow(pthPark()),
                 //robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),  // MJD: duplicate, removed (it fired from the park spot)
