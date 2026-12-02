@@ -124,11 +124,11 @@ public class LZ_1tip_combo extends OpMode {
         return sequential( // MJD
                 // MJD: wait for our alliance partner to tip the hive (the baseline is armed in start()). Gives up with TIP_WAIT_CUTOFF_SEC left so we can still score and park.
                 //waitUntil(() -> robot.limelight.isHiveTipped() || timeLeftSec() <= TIP_WAIT_CUTOFF_SEC), // MJD: old, gave up with 8 s left
-                waitUntil(() -> robot.limelight.isHiveTipped() || autoTimer.seconds() >= TIP_WAIT_MAX_SEC), // MJD: gives up after 15 s
+                waitUntil(() -> robot.limelight.isSideTagSeen() || autoTimer.seconds() >= TIP_WAIT_MAX_SEC), // MJD: gives up after 15 s  naj changed to use isSideTagSeen vs isHiveTipped
                 robot.driveTrain.cmdAtFollow(Score1()),
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC), // MJD: the score path is short, let the launcher get up to speed
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
+                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), //naj first launch
                 robot.cmdCeaseFireSequence(),
                 conditional( // MJD: only do the flower cycle if there is time to finish it and park
                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD

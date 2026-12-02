@@ -22,8 +22,7 @@ import com.qualcomm.robotcore.util.ElapsedTime; // MJD
 import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
 import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 
-@Autonomous
-        (name = "LZ_Score_Park", group = "")
+@Autonomous(name = "LZ_Score_Park", group = "")
 public class LZ_Score_Park extends OpMode {
 
 
@@ -33,22 +32,22 @@ public class LZ_Score_Park extends OpMode {
     //private static final double SPINUP_WAIT_MAX_SEC = 4.0; // MJD: longest we wait for the launcher before firing anyway
 
 
-
     public static final PoseFactory pf = PoseFactory.degrees();
 
-/*  Replaced these with calls to AutonBase poses
+    /*  Replaced these with calls to AutonBase poses
 
-    public static Pose startpose = pf.of(56, 8, 90);
-    public static Pose scorePose = pf.of(56, 25, 90);
-    public static Pose parkpose = pf.of(10, 90, 90);
-*/
+        public static Pose startpose = pf.of(56, 8, 90);
+        public static Pose scorePose = pf.of(56, 25, 90);
+        public static Pose parkpose = pf.of(10, 90, 90);
+    */
     public static Pose CPparkpath = pf.of(24, 129, 270);
 
-public static Pose actualyScore=pf.of(37,110,130);
+    public static Pose actualyScore = pf.of(37, 110, 130);
 
     public Path pth1Forward() {
         return Paths.line(AutonBase.LZstartPose, AutonBase.LZFrontFlowerPose).constant(AutonBase.LZFrontFlowerPose);
     }
+
     public Path pth1Score() {
         return Paths.line(AutonBase.LZFrontFlowerPose, ScorePoses.ScorePoseLT()).constant(ScorePoses.ScorePoseLT());
     }
@@ -70,12 +69,13 @@ public static Pose actualyScore=pf.of(37,110,130);
                 robot.driveTrain.cmdAtFollow(pth1Forward()),
                 robot.driveTrain.cmdAtFollow(pth1Score()),
                 robot.cmdLaunchSpinup(),
-               // waitMs(10000), naj removed to replace with apriltag check
+                // waitMs(10000), naj removed to replace with apriltag check
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > AutonBase.HIVE_VERIFY_MAX_SEC), // MJD),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
-                        instant(() -> {}) // MJD: tipped or tag not seen, skip the launch
+                        instant(() -> {
+                        }) // MJD: tipped or tag not seen, skip the launch
                 ),
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > AutonBase.LAUNCH_TIMER), // MJD), // MJD
@@ -91,7 +91,6 @@ public static Pose actualyScore=pf.of(37,110,130);
     }
 
     private Command auto;
-
 
 
     @Override
