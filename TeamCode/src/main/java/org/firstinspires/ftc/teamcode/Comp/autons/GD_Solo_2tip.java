@@ -62,8 +62,8 @@ public class GD_Solo_2tip extends OpMode {
     public static Pose GDcp = pf.of(11.71, 50.27, 270);
     public static Pose Backup = pf.of(14, 25.3, 270);
     public static Pose park = pf.of(14.2, 115, 225);
-    public static Pose flowerpickup = pf.of(49.7, 129, 90);
-    public static Pose toscore = pf.of(32, 83, 270);
+    public static Pose flowerpickup = pf.of(49.7, 130, 90); //naj y: 129 -> 130 as it didn't go deep enough
+    public static Pose ToTopSidePose = pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose flowerBack = pf.of(47, 119, 90);
     public static Pose AfterFlowerp = pf.of(40, 119, 45);
     public static Pose CPpark = pf.of(33, 84, 23);
@@ -91,15 +91,15 @@ public class GD_Solo_2tip extends OpMode {
     }
 
     public Path limebackontrack() {
-        return Paths.line(ScorePoses.ScorePoseLB(), toscore).linear(ScorePoses.ScorePoseLB(), toscore);
+        return Paths.line(ScorePoses.ScorePoseLB(), ToTopSidePose).linear(ScorePoses.ScorePoseLB(), ToTopSidePose);
     }
 
     public Path toscore() {
-        return Paths.line(Backup, toscore).linear(Backup, toscore);
+        return Paths.line(Backup, ToTopSidePose).linear(Backup, ToTopSidePose);
     }
 
     public Path ToLaunch() {
-        return Paths.line(toscore, AutonBase.LZscoreCenterPose).linear(toscore, AutonBase.LZscoreCenterPose);
+        return Paths.line(ToTopSidePose, AutonBase.LZscoreCenterPose).linear(ToTopSidePose, AutonBase.LZscoreCenterPose);
     }
 
     public Path flowerback() {
@@ -184,7 +184,7 @@ public class GD_Solo_2tip extends OpMode {
 
                 // MJD: version 3. The camera is on the launcher side, so the hive is only in view from the LB score pose
                 // (the launcher faces it there), not from the backup pose. Drive to LB first, check the hive there,
-                // launch if it is still upright, then go on to toscore from LB either way.
+                // launch if it is still upright launch the GD pollen, then go on to ToTopSidePose and launch from LB either way.
                 robot.driveTrain.cmdAtFollow(limecheck()), // MJD: Backup -> LB
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
@@ -194,8 +194,8 @@ public class GD_Solo_2tip extends OpMode {
                         instant(() -> {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
-                robot.driveTrain.cmdAtFollow(limebackontrack()), // MJD: LB -> toscore, same for both outcomes
-                robot.driveTrain.cmdAtFollow(ToLaunch()), //naj Want to put in a check if the hive is upright or not?
+                robot.driveTrain.cmdAtFollow(limebackontrack()), // MJD: LB -> ToTopSidePose, same for both outcomes
+                robot.driveTrain.cmdAtFollow(ToLaunch()), // go to the center launch pose in front of top hive
                 //naj waiting until either the hive is upright or the time is up This is on the 'top' side
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive FIRST so the camera can see it
                 instant(() -> spinTimer.reset()), // MJD

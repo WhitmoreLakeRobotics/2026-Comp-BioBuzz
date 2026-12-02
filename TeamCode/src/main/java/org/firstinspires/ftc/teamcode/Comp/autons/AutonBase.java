@@ -19,7 +19,7 @@ public class AutonBase {
     public static Pose GDstartPose = Pf.of(55.25, 12.25, 270);
     public static Pose GDscoreCenterPose = Pf.of(58, 16, 270);
     public static Pose GDparkPose = Pf.of(13, 92, 0);
-    public static Pose GDpickupPose = Pf.of(7.5,10.5,270); // pickup from the garden
+    public static Pose GDpickupPose = Pf.of(7.0,10.5,270); // pickup from the garden naj x: 7.5 -> 7.0 to get the corner better
 
     public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
     public static Pose LZstartPose = Pf.of(63, 133.25, 90);
@@ -48,7 +48,7 @@ public class AutonBase {
     public static final double LAUNCH_TIMER = 1500.0;
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
-    public static final double HIVE_VERIFY_MAX_SEC = 1.5;
+    public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0
 
 /* Changed class from Opmode to Object so these are not needed
 
