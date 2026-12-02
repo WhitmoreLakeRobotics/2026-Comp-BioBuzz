@@ -63,6 +63,36 @@ public class Constants {
     // your own values here before you use Pedro for autonomous paths.
     // ---------------------------------------------------------------
 
+
+    //12/2/2026
+    public static ForesightConfig foresightConfig = new ForesightConfig(
+            c -> {
+                Controller primaryTranslationalForward = Controller.proportional(0.29191362270655313);
+                Controller secondaryTranslationalForward = Controller.proportional(0.10785428351441659);
+                Controller primaryTranslationalLateral = Controller.proportional(0.5440627809620913);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.20101665994024212);
+
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+
+                c.coast.set(Controller.proportionalFeedforward(0.016460302117625163));
+                c.brake.set(Controller.proportionalFeedforward(0.013991256799981387));
+
+                c.headingFeedback.set(Controller.proportional(5.533204746694675));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04952764026375821, 0.0049109219197691414));
+
+                c.linearBrakeCoefficients.set(Matrix.diag(0.06531666476818622, 0.07175453864877537));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0018377218706526269, 0.0013620982635964825));
+
+                c.maxAchievableForwardVelocity.set(63.56509668715628);
+                c.maxAchievableStrafeVelocity.set(50.59231830650648);
+                c.naturalForwardDeceleration.set(29.200244393779716);
+                c.naturalStrafeDeceleration.set(70.74542438262245);
+            }
+    );
+
+
+    /*
     //11/23/26
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
@@ -88,7 +118,7 @@ public class Constants {
                 c.naturalForwardDeceleration.set(29.372534325116828);
                 c.naturalStrafeDeceleration.set(63.82342149386804);
             }
-    );
+    );*/
 
     /*// 11/17/26
     public static ForesightConfig foresightConfig = new ForesightConfig(

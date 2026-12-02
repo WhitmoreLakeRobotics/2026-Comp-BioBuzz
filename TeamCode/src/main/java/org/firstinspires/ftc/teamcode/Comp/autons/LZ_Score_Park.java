@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Comp.autons;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant; // MJD
-import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil; // MJD
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -45,11 +44,11 @@ public class LZ_Score_Park extends OpMode {
     public static Pose actualyScore = pf.of(37, 110, 130);
 
     public Path pth1Forward() {
-        return Paths.line(AutonBase.LZstartPose, AutonBase.LZFrontFlowerPose).constant(AutonBase.LZFrontFlowerPose);
+        return Paths.line(AutonBase.LZstartPose, AutonBase.TopFrontFlowerPose).constant(AutonBase.TopFrontFlowerPose);
     }
 
     public Path pth1Score() {
-        return Paths.line(AutonBase.LZFrontFlowerPose, ScorePoses.ScorePoseLT()).constant(ScorePoses.ScorePoseLT());
+        return Paths.line(AutonBase.TopFrontFlowerPose, ScorePoses.ScorePoseLT()).constant(ScorePoses.ScorePoseLT());
     }
 
     public Path pthPark() {

@@ -65,7 +65,7 @@ public class GD_Solo_2tip extends OpMode {
     public static Pose park = pf.of(14.2, 115, 225);
     public static Pose flowerpickup = pf.of(49.7, 130, 90); //naj y: 129 -> 130 as it didn't go deep enough
     public static Pose ToTopSidePose = pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
-    public static Pose flowerBack = pf.of(47, 119, 90);
+    public static Pose flowerBack = pf.of(50, 115, 90);
     public static Pose AfterFlowerp = pf.of(40, 119, 45);
     public static Pose CPpark = pf.of(33, 84, 23);
 
@@ -201,15 +201,15 @@ public class GD_Solo_2tip extends OpMode {
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive FIRST so the camera can see it
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.limelight.isSideTagSeen() || timeLeftSec() <= PARK_TIME_LEFT_SEC || spinTimer.seconds() > SIDE_TAG_WAIT_MAX_SEC), // MJD
-                conditional(  //NAJ Tag Exp
+                conditional(  //NAJ Tag Exp launching gd pu to top hive then process flower
                         () -> robot.limelight.isSideTagSeen() && timeLeftSec() > PARK_TIME_LEFT_SEC, //NAJ Tag Exp // MJD
                         sequential( //NAJ Tag Exp  Standard launch sequence
                                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD
                                 conditional( // MJD: only start the flower cycle if there is time to finish it and park
                                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD
                                         sequential( // MJD
+                                               robot.driveTrain.cmdAtFollow(flowerback()),
                                                 robot.cmdDown(),
-                                                robot.driveTrain.cmdAtFollow(flowerback()),
                                                 instant(() -> robot.intake.cmdIntakeForward()), // MJD: intake is already at speed when we get to the flower
                                                 robot.driveTrain.cmdAtFollow(flower()),
                                                 //robot.cmdIntakeatSpeed(),   // MJD: old, intake forward + a 4000 ms wait + stop. That wait ran before the Ramp_TIMER wait below, so the robot sat ~5.25 s at the flower
@@ -218,8 +218,16 @@ public class GD_Solo_2tip extends OpMode {
                                                 robot.driveTrain.cmdAtFollow(flowerback2()),
                                                 robot.cmdUp(),
                                                 robot.driveTrain.cmdAtFollow(Toscore2()),
-                                                cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
-                                                robot.cmdLaunchVolleyAtRPM(ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
+                                                conditional( // naj
+                                                        () -> robot.limelight.isSideTagSeen(), // naj check if hive tipped
+                                                        sequential( // naj
+                                                //cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
+                                                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
+                                                //robot.cmdLaunchVolleyAtRPM(ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
+                                                        instant(() -> {
+
+                                                                })
+                                                )), //naj ends conditional after flower pu
                                         instant(() -> {
                                         }) // MJD: not enough time, skip the flower cycle
                                 )), // MJD: ends the inner conditional and the launch sequence

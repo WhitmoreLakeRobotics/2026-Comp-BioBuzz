@@ -18,16 +18,21 @@ public class AutonBase {
     // PP actually sets to 0,0 off the field. the far wall is not 144, but 141.5 so don't measure from far wall
     public static Pose GDstartPose = Pf.of(55.25, 12.25, 270);
     public static Pose GDscoreCenterPose = Pf.of(58, 16, 270);
-    public static Pose GDparkPose = Pf.of(13, 92, 0);
+    public static Pose GDparkPose = Pf.of(15, 92, 0);
     public static Pose GDpickupPose = Pf.of(7.0,10.5,270); // pickup from the garden naj x: 7.5 -> 7.0 to get the corner better
 
     public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
     public static Pose LZstartPose = Pf.of(63, 133.25, 90);
-    public static Pose LZscoreCenterPose = Pf.of(60, 128, 90);// x was 50 y was 126
+    public static Pose LZscoreCenterPose = Pf.of(63, 128, 90);// x was 50 y was 126
     public static Pose LZscorePoseFD = Pf.of(20, 125, 90);
     public static Pose LZscorePose2 = Pf.of(58, 109, 90);
-    public static Pose LZparkPose = Pf.of(13, 120, 0);
-    public static Pose LZFrontFlowerPose = Pf.of(60, 125, 90);
+    public static Pose LZparkPose = Pf.of(15, 120, 0);
+    public static Pose TopFrontFlowerPose = Pf.of(55, 125, 90);
+    public static Pose TopflowerpickupPose = Pf.of(49.7, 130, 90); //naj y: 129 -> 130 as it didn't go deep enough
+    public static Pose ToTopSidePose = Pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
+    public static Pose TopflowerBackPose = Pf.of(50, 115, 90);
+    public static Pose TopAfterFlowerPose = Pf.of(40, 119, 45);
+
 
 
     public static Pose HiveflowerPose = Pf.of(35, 135, 250);

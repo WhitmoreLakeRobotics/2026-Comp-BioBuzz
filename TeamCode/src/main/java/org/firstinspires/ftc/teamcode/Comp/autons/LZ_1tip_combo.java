@@ -18,12 +18,10 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime; // MJD
 
 import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
 import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
-import org.firstinspires.ftc.teamcode.Comp.pedro.Constants;
 
 @Autonomous (name = "LZ_1tip_combo", group = "")
 public class LZ_1tip_combo extends OpMode {
@@ -49,7 +47,7 @@ public class LZ_1tip_combo extends OpMode {
     public static final Pose flowerBack = pf.of(46,119,90);
     public static final Pose flwrpickup = pf.of(46,129,90);
 
-
+/* naj changing to autonbase poses
     public Path Score1(){
         return Paths.line(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose);
     }
@@ -69,6 +67,28 @@ public class LZ_1tip_combo extends OpMode {
    public Path Score2(){
         return Paths.line(flowerBack,ScorePoses.ScorePoseLT()).linear(flowerBack,ScorePoses.ScorePoseLT());
    }
+ end naj old poses
+  */
+
+public Path Score1(){
+    return Paths.line(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose);
+}
+
+    public Path Flower2pickup(){
+        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.TopFrontFlowerPose).linear(AutonBase.LZscoreCenterPose,AutonBase.TopFrontFlowerPose);
+    }
+
+    public Path flwrpickup1(){
+        return Paths.line(AutonBase.TopFrontFlowerPose,AutonBase.TopflowerpickupPose).constant(AutonBase.TopflowerpickupPose);
+    }
+
+    public Path backup(){
+        return Paths.line(AutonBase.TopflowerpickupPose,AutonBase.TopflowerBackPose).constant(AutonBase.TopflowerBackPose);
+    }
+
+    public Path Score2(){
+        return Paths.line(AutonBase.TopflowerBackPose,AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose,AutonBase.LZscoreCenterPose);
+    }
 
    public Path parkFromScore(){ // MJD: park straight from the first score pose when there is no time for the flower cycle
         return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose); // MJD
