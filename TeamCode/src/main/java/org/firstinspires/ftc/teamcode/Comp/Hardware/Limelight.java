@@ -591,18 +591,18 @@ public class Limelight extends BaseHardware{
         //NAJ Tag Exp 2. This frame's answer
         SideTagState raw = SideTagState.UNKNOWN;  //NAJ Tag Exp
         sideSeenId = -1; //NAJ Tag Exp
-        telemetry.addData("top tags", TOP_TAG_IDS);
-        telemetry.addData(  "bottom tag[0]", BOTTOM_TAG_IDS[0]);
+        //telemetry.addData("top tags", TOP_TAG_IDS); // MJD: removed, less telemetry per loop
+        //telemetry.addData(  "bottom tag[0]", BOTTOM_TAG_IDS[0]); // MJD: removed, less telemetry per loop
        // telemetry.addData( "expected[0]",  expected[0]); // naj this errors on NULL if robot y btwn 60,90
         if (expected != null && result != null && result.getStaleness() <= SIDE_MAX_STALE_MS) {  //NAJ Tag Exp
             raw = SideTagState.NO_TAG;   //NAJ Tag Exp fresh frame: assume no tag from the list until we find one
-            telemetry.addData( "expected[0]",  expected[0]);
+            //telemetry.addData( "expected[0]",  expected[0]); // MJD: removed, less telemetry per loop
             if (result.isValid() && result.getFiducialResults() != null) { //NAJ Tag Exp
                 for (LLResultTypes.FiducialResult f : result.getFiducialResults()) {    //NAJ do we really need to go through each result? Tag Exp every tag, not just the first
                     if (inList(f.getFiducialId(), expected)) {  //NAJ Tag Exp
                         raw = SideTagState.TAG_SEEN; //NAJ Tag Exp
                         sideSeenId = f.getFiducialId(); //NAJ Tag Exp
-                        telemetry.addData("inside If Side tag seen", "%d", sideSeenId);//NAJ Tag Exp
+                        //telemetry.addData("inside If Side tag seen", "%d", sideSeenId);//NAJ Tag Exp // MJD: removed, less telemetry per loop
                         break; //NAJ Tag Exp
                     } //NAJ Tag Exp
                 } //NAJ Tag Exp For loop
