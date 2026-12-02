@@ -52,7 +52,9 @@ public class CornerLZScore extends OpMode {
 
     }
     public Path pthscore2() {
-        return Paths.line(toscore,ScorePoses.ScorePoseLT()).linear(toscore,ScorePoses.ScorePoseLT());}
+        return Paths.line(toscore,ScorePoses.ScorePoseLT()).linear(toscore,ScorePoses.ScorePoseLT());
+    }
+
     public Path pthpark(){
         return Paths.line(ScorePoses.ScorePoseLT(),LZparkPose).linear(ScorePoses.ScorePoseLT(),LZparkPose);
     }
