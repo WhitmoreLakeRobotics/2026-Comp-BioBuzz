@@ -23,11 +23,11 @@ public class AutonBase {
 
     public static Pose LZcornerstartPose = Pf.of(10.5, 133, 90);
     public static Pose LZstartPose = Pf.of(63, 133.25, 90);
-    public static Pose LZscoreCenterPose = Pf.of(63, 128, 90);// x was 50 y was 126
+    public static Pose LZscoreCenterPose = Pf.of(63, 131, 90);// x was 50 y was 126
     public static Pose LZscorePoseFD = Pf.of(20, 125, 90);
     public static Pose LZscorePose2 = Pf.of(58, 109, 90);
     public static Pose LZparkPose = Pf.of(15, 120, 0);
-    public static Pose TopFrontFlowerPose = Pf.of(55, 125, 90);
+    public static Pose TopFrontFlowerPose = Pf.of(55, 115, 90);
     public static Pose TopflowerpickupPose = Pf.of(49.7, 130, 90); //naj y: 129 -> 130 as it didn't go deep enough
     public static Pose ToTopSidePose = Pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose TopflowerBackPose = Pf.of(50, 115, 90);
@@ -51,6 +51,7 @@ public class AutonBase {
 
    //Timer constants
     public static final double LAUNCH_TIMER = 1500.0;
+    public static final double LAUNCH_TIMER_Ext = 2500.0;
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
     public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0

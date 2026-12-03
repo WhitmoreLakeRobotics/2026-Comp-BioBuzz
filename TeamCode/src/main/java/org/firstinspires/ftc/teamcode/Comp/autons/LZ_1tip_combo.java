@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Comp.autons;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant; // MJD
@@ -21,9 +22,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime; // MJD
 
 import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
-import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 
-@Autonomous (name = "LZ_1tip_combo", group = "")
+@Autonomous(name = "LZ_1tip_combo", group = "")
 public class LZ_1tip_combo extends OpMode {
 
     Robot robot = new Robot();
@@ -41,11 +41,12 @@ public class LZ_1tip_combo extends OpMode {
     private double timeLeftSec() { // MJD
         return AUTO_LENGTH_SEC - autoTimer.seconds(); // MJD
     } // MJD
+
     private static final double ALIGN_AUTO_TOL_DEG = 2.0; // MJD: the LT aim is done when the launcher is within this many degrees of the tag
     private static final double ALIGN_AUTO_MAX_MS = 1000.0; // MJD: never spend longer than this turning to the tag
 
-    public static final Pose flowerBack = pf.of(46,119,90);
-    public static final Pose flwrpickup = pf.of(46,129,90);
+    public static final Pose CP_Avoid_Flower = pf.of(56, 112, 90);  //naj control point to get around flower
+    public static final Pose flwrpickup = pf.of(46, 129, 90);
 
 /* naj changing to autonbase poses
     public Path Score1(){
@@ -70,33 +71,33 @@ public class LZ_1tip_combo extends OpMode {
  end naj old poses
   */
 
-public Path Score1(){
-    return Paths.line(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose);
-}
-
-    public Path Flower2pickup(){
-        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.TopFrontFlowerPose).linear(AutonBase.LZscoreCenterPose,AutonBase.TopFrontFlowerPose);
+    public Path Score1() {
+        return Paths.line(AutonBase.LZstartPose, AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose, AutonBase.LZscoreCenterPose);
     }
 
-    public Path flwrpickup1(){
-        return Paths.line(AutonBase.TopFrontFlowerPose,AutonBase.TopflowerpickupPose).constant(AutonBase.TopflowerpickupPose);
+    public Path Flower2pickup() {
+        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_Flower, AutonBase.TopFrontFlowerPose).linear(AutonBase.LZscoreCenterPose, AutonBase.TopFrontFlowerPose);
     }
 
-    public Path backup(){
-        return Paths.line(AutonBase.TopflowerpickupPose,AutonBase.TopflowerBackPose).constant(AutonBase.TopflowerBackPose);
+    public Path flwrpickup1() {
+        return Paths.line(AutonBase.TopFrontFlowerPose, AutonBase.TopflowerpickupPose).constant(AutonBase.TopflowerpickupPose);
     }
 
-    public Path Score2(){
-        return Paths.line(AutonBase.TopflowerBackPose,AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose,AutonBase.LZscoreCenterPose);
+    public Path backup() {
+        return Paths.line(AutonBase.TopflowerpickupPose, AutonBase.TopFrontFlowerPose).constant(AutonBase.TopFrontFlowerPose);
     }
 
-   public Path parkFromScore(){ // MJD: park straight from the first score pose when there is no time for the flower cycle
-        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose); // MJD
-   } // MJD
+    public Path Score2() {
+        return Paths.line(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose);
+    }
 
-   public Path park(){
-        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose);
-   }
+    public Path parkFromScore() { // MJD: park straight from the first score pose when there is no time for the flower cycle
+        return Paths.line(AutonBase.LZscoreCenterPose, AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose, AutonBase.LZparkPose); // MJD
+    } // MJD
+
+    public Path park() {
+        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_Flower, AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose, AutonBase.LZparkPose);
+    }
 
     protected Command cmdAimAtTag() { // MJD
         return lazy(() -> { // MJD
@@ -140,7 +141,7 @@ public Path Score1(){
 
     //}
 
-    protected Command cmdRunComb(){
+    protected Command cmdRunComb() {
         return sequential( // MJD
                 // MJD: wait for our alliance partner to tip the hive (the baseline is armed in start()). Gives up with TIP_WAIT_CUTOFF_SEC left so we can still score and park.
                 //waitUntil(() -> robot.limelight.isHiveTipped() || timeLeftSec() <= TIP_WAIT_CUTOFF_SEC), // MJD: old, gave up with 8 s left
@@ -148,7 +149,7 @@ public Path Score1(){
                 robot.driveTrain.cmdAtFollow(Score1()),
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC), // MJD: the score path is short, let the launcher get up to speed
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), //naj first launch
+                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), //naj first launch
                 robot.cmdCeaseFireSequence(),
                 conditional( // MJD: only do the flower cycle if there is time to finish it and park
                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD
@@ -167,12 +168,14 @@ public Path Score1(){
                                 conditional(
                                         () -> robot.limelight.isSideTagSeen(),
                                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                                        instant(() -> { })
+                                        instant(() -> {
+                                        })
                                 ),
-                                robot.cmdCeaseFireSequence(),
-                                robot.driveTrain.cmdAtFollow(park())
+                                robot.cmdCeaseFireSequence()
                         ),
-                        robot.driveTrain.cmdAtFollow(parkFromScore()) // MJD: no time for the flower, park from here
+                        // robot.driveTrain.cmdAtFollow(parkFromScore()) // MJD: no time for the flower, park from here - naj the paths are now the same
+                        robot.driveTrain.cmdAtFollow(park())
+
                 ),
                 robot.cmdTripleThreatStop(), // MJD
                 robot.cmdStopIntakeFeeder() // MJD
@@ -194,7 +197,7 @@ public Path Score1(){
 
     @Override
     public void init_loop() {
-    robot.init_loop();
+        robot.init_loop();
 
     }
 
