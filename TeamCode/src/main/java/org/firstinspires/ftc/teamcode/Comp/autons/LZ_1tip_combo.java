@@ -45,7 +45,7 @@ public class LZ_1tip_combo extends OpMode {
     private static final double ALIGN_AUTO_TOL_DEG = 2.0; // MJD: the LT aim is done when the launcher is within this many degrees of the tag
     private static final double ALIGN_AUTO_MAX_MS = 1000.0; // MJD: never spend longer than this turning to the tag
 
-    public static final Pose CP_Avoid_Flower = pf.of(56, 112, 90);  //naj control point to get around flower
+    private static final Pose CP_Avoid_FlowerPose = pf.of(56, 112, 90);  //naj control point to get around flower
     public static final Pose flwrpickup = pf.of(46, 129, 90);
 
 /* naj changing to autonbase poses
@@ -76,7 +76,7 @@ public class LZ_1tip_combo extends OpMode {
     }
 
     public Path Flower2pickup() {
-        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_Flower, AutonBase.TopFrontFlowerPose).linear(AutonBase.LZscoreCenterPose, AutonBase.TopFrontFlowerPose);
+        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_FlowerPose, AutonBase.TopFrontFlowerPose).linear(AutonBase.LZscoreCenterPose, AutonBase.TopFrontFlowerPose);
     }
 
     public Path flwrpickup1() {
@@ -96,7 +96,7 @@ public class LZ_1tip_combo extends OpMode {
     } // MJD
 
     public Path park() {
-        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_Flower, AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose, AutonBase.LZparkPose);
+        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_FlowerPose, AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose, AutonBase.LZparkPose);
     }
 
     protected Command cmdAimAtTag() { // MJD

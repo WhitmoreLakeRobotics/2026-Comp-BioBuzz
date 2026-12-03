@@ -62,6 +62,7 @@ public class GD_2tip_park extends OpMode {
     public static Pose flowerBack = pf .of(47, 119,90);
     public static Pose AfterFlowerp = pf.of(40,119,45);
     public static Pose CPpark = pf.of(33,84,23);
+    private static final Pose CP_Avoid_FlowerPose = pf.of(56, 112, 90);  //naj control point to get around flower
 
 
 
@@ -93,7 +94,8 @@ public class GD_2tip_park extends OpMode {
         return Paths.line(toscore,AutonBase.LZscoreCenterPose).linear(toscore,AutonBase.LZscoreCenterPose);
     }
     public Path flowerback() {
-        return Paths.line(AutonBase.LZscoreCenterPose, flowerBack).linear(AutonBase.LZscoreCenterPose, flowerBack);
+   //     return Paths.line(AutonBase.LZscoreCenterPose, flowerBack).linear(AutonBase.LZscoreCenterPose, flowerBack); naj changed path to include control point to aviod bumping flower
+        return Paths.curve(AutonBase.LZscoreCenterPose, CP_Avoid_FlowerPose, flowerBack).linear(AutonBase.LZscoreCenterPose, flowerBack);
     }
 
     public Path flower(){  // naj path adjusted to change the speed of this backup you do this by overriding the maxpower in pp constants
