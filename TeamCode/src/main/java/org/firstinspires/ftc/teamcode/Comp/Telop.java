@@ -123,6 +123,7 @@ private TelemetryManager telemetryM;
         telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
         robot.telemetry = telemetry;
         robot.init();
+        robot.autoRestartIntake = false; // MJD: after the sensors stop the intake, the driver turns it back on (gamepad 2 B)
 
         // CHANGED: autonomousEndPose is null if TeleOp runs without Auto first, so use a fallback.
         Pose startPose = OpModeStorage.EndPose;

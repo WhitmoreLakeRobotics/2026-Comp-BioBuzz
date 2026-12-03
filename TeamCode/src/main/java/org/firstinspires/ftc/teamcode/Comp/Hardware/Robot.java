@@ -41,6 +41,7 @@ public class Robot extends BaseHardware {
     // MJD: intake stop when both sensors see pollen
     private boolean fullHandled = false;   // MJD: already dealt with the current "full"
     private boolean stoppedByFull = false; // MJD: the intake was stopped because it was full
+    public boolean autoRestartIntake = true; // MJD: true = the intake restarts by itself when the sensors clear (autons). Telop sets this false: after a full stop the driver turns it on (gamepad 2 B)
 
 
     /**
@@ -224,9 +225,12 @@ public class Robot extends BaseHardware {
             return;
         }
         if (!sensors.isFull()) {
-            if (stoppedByFull) {
-                intake.cmdIntakeForward();   // pollen has left, pick up more
-            }
+            //if (stoppedByFull) {
+            //    intake.cmdIntakeForward();   // pollen has left, pick up more   // MJD: old, always restarted
+            //}
+            if (stoppedByFull && autoRestartIntake) { // MJD
+                intake.cmdIntakeForward();   // MJD: pollen has left, pick up more (autons only)
+            } // MJD
             stoppedByFull = false;
             fullHandled = false;
             return;

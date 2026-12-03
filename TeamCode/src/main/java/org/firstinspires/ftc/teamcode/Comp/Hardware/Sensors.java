@@ -17,7 +17,9 @@ import com.qualcomm.robotcore.util.ElapsedTime; // MJD
 public class Sensors extends BaseHardware {
 
     // ---------------- TUNABLE CONSTANTS ----------------
-    public static double PRESENT_CM = 4.5;   // closer than this = pollen is there (tune in Panels)
+    //public static double PRESENT_CM = 4.5;   // closer than this = pollen is there (tune in Panels)   // MJD: old, one value for both sensors
+    public static double FEEDER_PRESENT_CM = 5.5; // MJD: feeder sensor (NTKPD1): closer than this = pollen is there
+    public static double INTAKE_PRESENT_CM = 4.5; // MJD: intake sensor (NTKPD2): closer than this = pollen is there
     //public static int CONFIRM_LOOPS = 3;     // must see pollen this many loops in a row (stops one noisy reading)
     public static boolean REQUIRE_YELLOW = true; // MJD: feeder sensor (NTKPD1) must also see yellow (pollen color)
     //public static double YELLOW_HUE_MIN = 45;    // MJD: textbook yellow (60). Did not match what this sensor reads for the pollen
@@ -63,20 +65,23 @@ public class Sensors extends BaseHardware {
         feederCm = (feederSensor != null) ? feederSensor.getDistance(DistanceUnit.CM) : Double.NaN;
         intakeCm = (intakeSensor != null) ? intakeSensor.getDistance(DistanceUnit.CM) : Double.NaN;
 
-        feederLoops = isNear(feederCm) ? feederLoops + 1 : 0;
-        intakeLoops = isNear(intakeCm) ? intakeLoops + 1 : 0;
-        // MJD: only read color when something is close (saves an I2C read most loops)
-        feederYellow = false; // MJD
-        if (isNear(feederCm)) { // MJD
-            if (!REQUIRE_YELLOW || feederColor == null) {
-                feederYellow = true; // MJD: color not required, or no color sensor (see telemetry)
-            } else {
-                Color.colorToHSV(feederColor.getNormalizedColors().toColor(), hsv); // MJD
-                feederYellow = hsv[0] >= YELLOW_HUE_MIN && hsv[0] <= YELLOW_HUE_MAX && hsv[1] >= YELLOW_SAT_MIN; // MJD
-            }
-        }
+        //feederLoops = isNear(feederCm) ? feederLoops + 1 : 0;   // MJD: old
+        //intakeLoops = isNear(intakeCm) ? intakeLoops + 1 : 0;   // MJD: old
+        // MJD: old color check (hue / saturation), now distance only
+        //// MJD: only read color when something is close (saves an I2C read most loops)
+        //feederYellow = false; // MJD
+        //if (isNear(feederCm)) { // MJD
+        //    if (!REQUIRE_YELLOW || feederColor == null) {
+        //        feederYellow = true; // MJD: color not required, or no color sensor (see telemetry)
+        //    } else {
+        //        Color.colorToHSV(feederColor.getNormalizedColors().toColor(), hsv); // MJD
+        //        feederYellow = hsv[0] >= YELLOW_HUE_MIN && hsv[0] <= YELLOW_HUE_MAX && hsv[1] >= YELLOW_SAT_MIN; // MJD
+        //    }
+        //}
+        feederYellow = isNear(feederCm, FEEDER_PRESENT_CM); // MJD: distance only. (the name is old: this now just means the feeder sees pollen)
         //boolean nowBoth = isNear(feederCm) && isNear(intakeCm);
-        boolean nowBoth = feederYellow && isNear(intakeCm); // MJD: feeder must be near AND yellow
+        //boolean nowBoth = feederYellow && isNear(intakeCm); // MJD: old, feeder must be near AND yellow
+        boolean nowBoth = feederYellow && isNear(intakeCm, INTAKE_PRESENT_CM); // MJD: both sensors close, distance only
         if (nowBoth && !bothNear) bothTimer.reset(); // MJD: both just became true, start the clock
         bothNear = nowBoth; // MJD: any dropout makes this false, so the clock restarts next time
 
@@ -84,22 +89,25 @@ public class Sensors extends BaseHardware {
         telemetry.addData("Intake sensor (cm)", intakeCm);
         telemetry.addData("Pollen feeder / intake / full", "%b / %b / %b", hasFeederPollen(), hasIntakePollen(), isFull());
         telemetry.addData("Sensors found", "%b / %b", feederSensor != null, intakeSensor != null);
-        telemetry.addData("Feeder color hue / sat / yellow / has color", "%.0f / %.2f / %b / %b", hsv[0], hsv[1], feederYellow, feederColor != null); // MJD
+        //telemetry.addData("Feeder color hue / sat / yellow / has color", "%.0f / %.2f / %b / %b", hsv[0], hsv[1], feederYellow, feederColor != null); // MJD: old, no color now
     }
 
     @Override
     public void stop() {
     }
 
-    private boolean isNear(double cm) {
-        return !Double.isNaN(cm) && cm <= PRESENT_CM;
-    }
+    //private boolean isNear(double cm) {
+    //    return !Double.isNaN(cm) && cm <= PRESENT_CM;
+    //}
+    private boolean isNear(double cm, double limitCm) { // MJD: each sensor has its own limit
+        return !Double.isNaN(cm) && cm <= limitCm; // MJD
+    } // MJD
 
     //public boolean hasFeederPollen() { return feederLoops >= CONFIRM_LOOPS; }
     public boolean hasFeederPollen() { return feederYellow; } // MJD: near AND yellow
 
     //public boolean hasIntakePollen() { return intakeLoops >= CONFIRM_LOOPS; }
-    public boolean hasIntakePollen() { return isNear(intakeCm); } // MJD: raw reading now
+    public boolean hasIntakePollen() { return isNear(intakeCm, INTAKE_PRESENT_CM); } // MJD: raw reading now
 
     /** Both sensors see pollen. */
     //public boolean isFull() { return hasFeederPollen() && hasIntakePollen(); }
