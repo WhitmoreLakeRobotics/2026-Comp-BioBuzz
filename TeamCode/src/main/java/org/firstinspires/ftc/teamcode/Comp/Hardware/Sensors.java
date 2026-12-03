@@ -19,7 +19,7 @@ public class Sensors extends BaseHardware {
     // ---------------- TUNABLE CONSTANTS ----------------
     //public static double PRESENT_CM = 4.5;   // closer than this = pollen is there (tune in Panels)   // MJD: old, one value for both sensors
     public static double FEEDER_PRESENT_CM = 5.5; // MJD: feeder sensor (NTKPD1): closer than this = pollen is there
-    public static double INTAKE_PRESENT_CM = 4.5; // MJD: intake sensor (NTKPD2): closer than this = pollen is there
+    public static double INTAKE_PRESENT_CM = 4.2; // MJD: intake sensor (NTKPD2): closer than this = pollen is there
     //public static int CONFIRM_LOOPS = 3;     // must see pollen this many loops in a row (stops one noisy reading)
     public static boolean REQUIRE_YELLOW = true; // MJD: feeder sensor (NTKPD1) must also see yellow (pollen color)
     //public static double YELLOW_HUE_MIN = 45;    // MJD: textbook yellow (60). Did not match what this sensor reads for the pollen
@@ -44,6 +44,7 @@ public class Sensors extends BaseHardware {
     private int intakeLoops = 0;
     private final ElapsedTime bothTimer = new ElapsedTime(); // MJD: time since both sensors started seeing pollen
     private boolean bothNear = false; // MJD
+
 
     @Override
     public void init() {
