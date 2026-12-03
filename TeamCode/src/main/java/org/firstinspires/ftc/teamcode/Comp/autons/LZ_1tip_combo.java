@@ -95,7 +95,7 @@ public Path Score1(){
    } // MJD
 
    public Path park(){
-        return Paths.line(ScorePoses.ScorePoseLT(),AutonBase.LZparkPose).linear(ScorePoses.ScorePoseLT(),AutonBase.LZparkPose);
+        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose).linear(AutonBase.LZscoreCenterPose,AutonBase.LZparkPose);
    }
 
     protected Command cmdAimAtTag() { // MJD
