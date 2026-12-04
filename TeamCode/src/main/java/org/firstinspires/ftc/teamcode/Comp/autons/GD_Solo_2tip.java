@@ -49,7 +49,7 @@ public class GD_Solo_2tip extends OpMode {
     private static final double PARK_TIME_LEFT_SEC = 3.0; // MJD: with this much time left we stop waiting and go park
     private final ElapsedTime autoTimer = new ElapsedTime(); // MJD: reset in start()
     // ---------------- TUNABLE CONSTANTS ----------------
-    public static double ONE_SHOT_RPM = 1500;   // lower launch speed for a single launch (tune in Panels)
+    //public static double ONE_SHOT_RPM = 1500;   // lower launch speed for a single launch (tune in Panels)
     /**
      * MJD: seconds left in the autonomous period.
      */
@@ -222,8 +222,8 @@ public class GD_Solo_2tip extends OpMode {
                                                         () -> robot.limelight.isSideTagSeen(), // naj check if hive tipped
                                                         sequential( // naj
                                                 //cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
-                                                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
-                                                //robot.cmdLaunchVolleyAtRPM(ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
+                                                //        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
+                                                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
                                                         instant(() -> {
 
                                                                 })

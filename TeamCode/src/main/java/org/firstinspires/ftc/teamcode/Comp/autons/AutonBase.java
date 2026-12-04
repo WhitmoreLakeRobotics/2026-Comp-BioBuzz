@@ -51,10 +51,11 @@ public class AutonBase {
 
    //Timer constants
     public static final double LAUNCH_TIMER = 1500.0;
-    public static final double LAUNCH_TIMER_Ext = 2500.0;
+    public static final double LAUNCH_TIMER_Ext = 1700.0;
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
     public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0
+    public static double ONE_SHOT_RPM = 1700;   // lower speed for a single launch (tune in Panels)
 
 /* Changed class from Opmode to Object so these are not needed
 

@@ -22,7 +22,7 @@ import com.qualcomm.robotcore.util.ElapsedTime; // MJD
 
 import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 
-@Autonomous(name = "GD_Waits_2ndTip", group = "") // MJD: was missing, so GD_Waits_2ndTip never showed up on the Driver Station
+@Autonomous(name = "GD_Waits_2ndTip", group = "")
 public class GD_Waits_2ndTip extends OpMode {
 
     Robot robot = new Robot();
@@ -86,14 +86,14 @@ public class GD_Waits_2ndTip extends OpMode {
                 robot.driveTrain.cmdAtFollow(ToScore()), // MJD: drive to the score pose (LB); the hive check and launch happen from here
                 instant(() -> spinTimer.reset()),
                 //waitUntil(() -> robot.limelight.getHiveState() != Limelight.HiveState.UNKNOWN || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD: old, any reading ended the wait
-                waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > PARK_TIME_LEFT_SEC), // MJD: give the camera time to see the hive in its original spot
+                waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > PARK_TIME_LEFT_SEC), // MJD: give the camera time to see the hive in its original spot
                 conditional( // MJD
                         //() -> robot.limelight.isHiveTipped(),   // MJD: old, a hive that was NOT seen counted as "not tipped" and we launched right away
-                        () -> !robot.limelight.isHiveUpright(), // MJD: tipped = the tag is not back in its original spot (moved OR not visible)
+                        () -> !robot.limelight.isSideTagSeen(), // MJD: tipped = the tag is not back in its original spot (moved OR not visible)
                         sequential( //naj waiting until either the hive is upright or the time is up
-                                waitUntil(() -> robot.limelight.isHiveUpright() || timeLeftSec() <= PARK_TIME_LEFT_SEC), // MJD
+                                waitUntil(() -> robot.limelight.isSideTagSeen() || timeLeftSec() <= PARK_TIME_LEFT_SEC), // MJD
                                 conditional(
-                                        () -> robot.limelight.isHiveUpright() && timeLeftSec() > PARK_TIME_LEFT_SEC, //naj: the hive is upright and we have enough time left
+                                        () -> robot.limelight.isSideTagSeen() && timeLeftSec() > PARK_TIME_LEFT_SEC, //naj: the hive is upright and we have enough time left
                                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
                                         instant(() -> { })
                                 )

@@ -8,6 +8,7 @@ import static com.pedropathing.ivy.commands.Commands.instant; // MJD
 import static com.pedropathing.ivy.commands.Commands.lazy; // MJD
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil; // MJD
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -149,20 +150,25 @@ public class LZ_1tip_combo extends OpMode {
                 robot.driveTrain.cmdAtFollow(Score1()),
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC), // MJD: the score path is short, let the launcher get up to speed
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), //naj first launch
-                robot.cmdCeaseFireSequence(),
+               // robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), //naj first launch
+
+                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER), // MJD: end of the flower cycle
+
+        robot.cmdCeaseFireSequence(),
                 conditional( // MJD: only do the flower cycle if there is time to finish it and park
                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD
                         sequential( // MJD
-                                robot.cmdDown(), // MJD: ramp down for the flower
-                                robot.driveTrain.cmdAtFollow(Flower2pickup()),
+                               parallel( //run both at the same time
+                                        robot.driveTrain.cmdAtFollow(Flower2pickup()),
+                                       robot.cmdDown() // MJD: ramp down for the flower
+                               ),
                                 robot.driveTrain.cmdAtFollow(flwrpickup1()),
                                 waitMs(AutonBase.Ramp_TIMER), // MJD: the intake runs while we sit at the flower
                                 instant(() -> robot.intake.cmdIntakeStop()), // MJD
                                 robot.driveTrain.cmdAtFollow(backup()),
                                 robot.cmdUp(), // MJD: ramp back up
                                 robot.driveTrain.cmdAtFollow(Score2()),
-                                cmdAimAtTag(), // MJD: turn to the hive FIRST so the camera can see it
+                                //cmdAimAtTag(), // MJD: turn to the hive FIRST so the camera can see it
                                 instant(() -> spinTimer.reset()), // MJD: was never reset, so the wait below ended at once
                                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),
                                 conditional(
@@ -177,6 +183,7 @@ public class LZ_1tip_combo extends OpMode {
                         robot.driveTrain.cmdAtFollow(park())
 
                 ),
+                robot.driveTrain.cmdAtFollow(park()), // MJD: park from the score pose
                 robot.cmdTripleThreatStop(), // MJD
                 robot.cmdStopIntakeFeeder() // MJD
         );
@@ -208,7 +215,7 @@ public class LZ_1tip_combo extends OpMode {
         autoTimer.reset(); // MJD
         robot.limelight.armHiveBaseline(); // MJD: remember the hive now, so a tip by our partner can be seen
         robot.launcher.cmdLauncherForward();
-        robot.intake.cmdIntakeForward();
+       // robot.intake.cmdIntakeForward();
         auto = cmdRunComb();
         schedule(auto);
     }

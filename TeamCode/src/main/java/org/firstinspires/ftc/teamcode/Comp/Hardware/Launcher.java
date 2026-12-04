@@ -253,7 +253,6 @@ public class Launcher extends BaseHardware {
     // ---------------- ONE SHOT LAUNCH SPEED ----------------
     // naj this section is to adjust the speed of the launcher for a singal volley
     // naj this was requested to slow the launcher as it was overhooting when in front of the flower in Auton
-    public static double ONE_SHOT_RPM = 1500;   // lower speed for a single launch (tune in Panels)
 
     // ---------------- STATE ----------------
     private double rpmOverride = 0;              // 0 = no override, use the normal/pose speed

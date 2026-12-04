@@ -61,7 +61,9 @@ public class LZ_Score_Park extends OpMode {
                 robot.driveTrain.cmdAtFollow(pth1Forward()), // move from beside flower to in front of it
                 robot.driveTrain.cmdAtFollow(pth1Score()), // moves to side LT score pose
                 // waitMs(10000), naj removed wait to replace with April tag check
+                instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > AutonBase.HIVE_VERIFY_MAX_SEC), // MJD),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
+                instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > AutonBase.LAUNCH_TIMER), // MJD), // MJD
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
@@ -104,7 +106,7 @@ public class LZ_Score_Park extends OpMode {
     public void start() {
         robot.start();
         // robot.intake.cmdIntakeForward();
-        robot.cmdLaunchSpinup();
+        robot.launcher.cmdLauncherForward();
         auto = cmdScorePark();
         schedule(auto);
 
