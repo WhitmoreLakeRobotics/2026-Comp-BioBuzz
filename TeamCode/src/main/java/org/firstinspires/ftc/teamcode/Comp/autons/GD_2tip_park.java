@@ -247,6 +247,7 @@ public class GD_2tip_park extends OpMode {
                 robot.driveTrain.cmdAtFollow(Toscore2()),
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
+               robot.driveTrain.cmdAtFollow(Scoretopark()),
                // robot.driveTrain.cmdAtFollow(prkPth()),
                 robot.driveTrain.cmdAtFollow(Path2Prk()),
                 robot.cmdTripleThreatStop(),
