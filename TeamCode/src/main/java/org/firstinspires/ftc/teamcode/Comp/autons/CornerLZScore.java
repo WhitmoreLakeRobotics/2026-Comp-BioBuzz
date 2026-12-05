@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
 import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 
 @Autonomous
-public class CornerLZScore extends OpMode {
+public class  CornerLZScore extends OpMode {
     Robot robot = new Robot();
     private TelemetryManager telemetryM;
     private final ElapsedTime spinTimer = new ElapsedTime();
