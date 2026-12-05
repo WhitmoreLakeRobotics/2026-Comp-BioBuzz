@@ -228,8 +228,8 @@ public class Robot extends BaseHardware {
             //if (stoppedByFull) {
             //    intake.cmdIntakeForward();   // pollen has left, pick up more   // MJD: old, always restarted
             //}
-            //if (stoppedByFull && autoRestartIntake) { // MJD
-                if (stoppedByFull || autoRestartIntake) { // MJD  /naj autoRestartIntake is activated by gamepad we want it to auto restart after a reverse switching the 'and' to an 'or'
+            //if (stoppedByFull && autoRestartIntake) { // MJD  /naj autoRestartIntake is activated by gamepad we want it to auto restart after a reverse switching to original
+                if (stoppedByFull || autoRestartIntake) { // MJD  /naj autoRestartIntake is activated by gamepad we want it to auto restart after a reverse switching to original
                     intake.cmdIntakeForward();   // MJD: pollen has left, pick up more (autons only)
             } // MJD
             stoppedByFull = false;
