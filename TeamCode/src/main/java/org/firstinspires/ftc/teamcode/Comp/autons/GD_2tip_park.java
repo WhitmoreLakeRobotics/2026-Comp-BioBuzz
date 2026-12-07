@@ -61,7 +61,7 @@ public class GD_2tip_park extends OpMode {
     public static Pose toscore = pf.of(32, 83,270);
     public static Pose flowerBack = pf .of(47, 119,90);
     public static Pose AfterFlowerp = pf.of(40,119,45);
-    public static Pose CPpark = pf.of(33,84,23);
+    public static Pose CPpark = pf.of(23.8,840,45);
     private static final Pose CP_Avoid_FlowerPose = pf.of(56, 112, 90);  //naj control point to get around flower
 
 
@@ -108,12 +108,14 @@ public class GD_2tip_park extends OpMode {
         return Paths.line(flowerBack,AutonBase.LZscoreCenterPose).linear(flowerBack,AutonBase.LZscoreCenterPose);
     }
 
-    public Path Scoretopark(){
+/*    public Path Scoretopark(){
         return Paths.line(AutonBase.LZscoreCenterPose,AfterFlowerp).linear(AutonBase.LZscoreCenterPose,AfterFlowerp);
     }
 
+ */
+
     public Path Path2Prk(){
-       return Paths.curve(AfterFlowerp,CPpark,AutonBase.GDparkPose).linear(AutonBase.LZparkPose,AutonBase.GDparkPose);
+       return Paths.curve(AutonBase.LZscoreCenterPose,CPpark,AutonBase.GDparkPose).linear(AutonBase.LZscoreCenterPose,AutonBase.GDparkPose);
     }
  /*   public Path prkPth(){
         return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose);
@@ -228,7 +230,7 @@ public class GD_2tip_park extends OpMode {
                 waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // MJD
                         () -> robot.limelight.isHiveUpright(), // MJD: upright = the hive did not tip
-                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
+                        robot.cmdLaunchVolley(2000), // MJD: launch what we picked up, from LB
                         instant(() -> { }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
                 robot.driveTrain.cmdAtFollow(limebackontrack()), // MJD: LB -> toscore, same for both outcomes
@@ -247,7 +249,7 @@ public class GD_2tip_park extends OpMode {
                 robot.driveTrain.cmdAtFollow(Toscore2()),
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-               robot.driveTrain.cmdAtFollow(Scoretopark()),
+             //  robot.driveTrain.cmdAtFollow(Scoretopark()),
                // robot.driveTrain.cmdAtFollow(prkPth()),
                 robot.driveTrain.cmdAtFollow(Path2Prk()),
                 robot.cmdTripleThreatStop(),
