@@ -27,10 +27,10 @@ public class Feeder extends BaseHardware {
 
 
     // ---------------- PID CONSTANTS ----------------
-    public static double FEEDER_KP = 0.00125;
+    public static double FEEDER_KP = 0.000250;
     public static double FEEDER_KI = 0.0;              // still unused
     public static double FEEDER_KD = 0.0000045;
-    public static double FEEDER_KF = 0.00021;    // feedforward per RPM 1.24 / 6000.0
+    public static double FEEDER_KF = 0.00023;    // feedforward per RPM 1.24 / 6000.0
 
     private static final double TICKS_PER_REV = 28;    // motor-shaft encoder; change if geared
     private static final double MIN_POWER = -1.0;

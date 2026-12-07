@@ -191,7 +191,7 @@ public class GD_Solo_2tip extends OpMode {
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
-                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
+                        robot.cmdLaunchVolley(2000), // MJD: launch what we picked up, from LB
                         instant(() -> {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD

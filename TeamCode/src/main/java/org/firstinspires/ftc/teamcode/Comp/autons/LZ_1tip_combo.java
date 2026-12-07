@@ -49,7 +49,7 @@ public class LZ_1tip_combo extends OpMode {
     private static final Pose CP_Avoid_FlowerPose = pf.of(56, 112, 90);  //naj control point to get around flower
     public static final Pose flwrpickup = pf.of(46, 129, 90);
 
-<<<<<<< Updated upstream
+//<<<<<<< Updated upstream
 /* naj changing to autonbase poses
 =======
 
