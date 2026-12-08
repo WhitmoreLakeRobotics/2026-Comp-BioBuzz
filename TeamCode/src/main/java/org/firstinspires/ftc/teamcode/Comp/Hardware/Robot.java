@@ -328,6 +328,18 @@ public class Robot extends BaseHardware {
     }
 
 
+    public Command cmdIntakeReverse(){
+        return sequential(
+                instant(() -> intake.cmdIntakeReverse())
+        );
+    }
+
+    public Command cmdIntakefoward(){
+        return sequential(
+                instant(() -> intake.cmdIntakeForward())
+        );
+    }
+
 
 
 

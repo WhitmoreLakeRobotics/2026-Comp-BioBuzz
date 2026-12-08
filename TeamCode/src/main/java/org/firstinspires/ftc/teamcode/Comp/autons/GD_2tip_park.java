@@ -237,6 +237,9 @@ public class GD_2tip_park extends OpMode {
                 robot.driveTrain.cmdAtFollow(ToLaunch()), //naj Want to put in a check if the hive is upright or not?
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
+                robot.cmdIntakeReverse(),   //VAM
+                waitMs(1000),    //VAM
+                robot.cmdIntakefoward(),    //VAM
                 robot.cmdDown(),
                 robot.driveTrain.cmdAtFollow(flowerback()),
                 instant(() -> robot.intake.cmdIntakeForward()), // MJD: intake is already at speed when we get to the flower
