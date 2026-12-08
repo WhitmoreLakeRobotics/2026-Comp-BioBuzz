@@ -124,7 +124,8 @@ public class GD_Solo_2tip extends OpMode {
     }
 
     public Path Path2Prk() {
-        return Paths.curve(AfterFlowerp, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose);
+      //  return Paths.curve(AfterFlowerp, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj
+        return Paths.curve(flowerBack, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj we should be going from score to front of flower to park
     }
  /*   public Path prkPth(){
         return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose);
@@ -233,7 +234,7 @@ public class GD_Solo_2tip extends OpMode {
                                 )), // MJD: ends the inner conditional and the launch sequence
                         instant(() -> {
                         })),
-                // robot.driveTrain.cmdAtFollow(prkPth()),
+                 robot.driveTrain.cmdAtFollow(flowerback()), //naj to avoid bumping into the flower
                 robot.driveTrain.cmdAtFollow(Path2Prk()),
                 robot.cmdTripleThreatStop(),
                 // robot.driveTrain.cmdHoldPos(park),
