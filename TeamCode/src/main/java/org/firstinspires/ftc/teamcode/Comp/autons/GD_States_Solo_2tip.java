@@ -279,6 +279,7 @@ public Path TopsideToscoreFromFlower(){
     public void start() {
         autoTimer.reset(); //naj
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();
         auto = cmdScorePark();

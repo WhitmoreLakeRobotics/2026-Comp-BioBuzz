@@ -50,6 +50,7 @@ public class AutonBase {
 //    public static final Pose scorePoseX = Pf.of(86.4, 15, 310); // right side of the red hive on the left side relative to the driveteam
 
    //Timer constants
+    public static boolean AUTON_AUTO_RPM = true; // MJD: autons use the distance-based launcher RPM (set false to use the normal speed)
     public static final double LAUNCH_TIMER = 1500.0;
     public static final double LAUNCH_TIMER_Ext = 1700.0;
     public static final double PICKUP_MAX_MS = 2000.0;

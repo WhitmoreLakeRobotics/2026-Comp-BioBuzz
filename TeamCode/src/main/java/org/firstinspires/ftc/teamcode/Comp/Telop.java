@@ -32,6 +32,7 @@ private TelemetryManager telemetryM;
     private boolean gp1_prev_x = false;
     private boolean gp1_prev_y = false;
     private boolean gp1_prev_right_bumper = false;
+    private boolean autoRpmPrevBtn = false; // MJD
     private boolean gp1_prev_left_bumper = false;
     private boolean gp1_prev_dpad_up = false;
     private boolean gp1_prev_dpad_down = false;
@@ -265,6 +266,7 @@ private TelemetryManager telemetryM;
       boolean shootHeld1 = gamepad1.right_trigger_pressed; // MJD
 
         if (CommonLogic.oneShot(shootHeld1, gp1_prev_right_trigger)) { // MJD
+            robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
             robot.tripleThreat.cmdShoot();          // once, when the trigger is first pressed // MJD
         } else if (CommonLogic.oneShotRelease(shootHeld1, gp1_prev_right_trigger)) { // MJD
             robot.tripleThreat.cmdCeaseFire();      // once, when it is released // MJD
@@ -325,6 +327,11 @@ private TelemetryManager telemetryM;
 
 
         //gamepad2
+
+        //if (CommonLogic.oneShot(gamepad2.back, autoRpmPrevBtn)) { // MJD: old, gamepad 2 back toggled the distance-based RPM. Now the shoot trigger does it
+        //    robot.setAutoRpmEnabled(!robot.autoRpmEnabled); // MJD
+        //} // MJD
+        autoRpmPrevBtn = gamepad2.back; // MJD
 
         if ((gamepad2.b)) {
             robot.intake.cmdIntakeForward();
@@ -432,6 +439,7 @@ private TelemetryManager telemetryM;
         boolean shootHeld = gamepad2.right_trigger_pressed; // MJD
 
         if (CommonLogic.oneShot(shootHeld, gp2_prev_right_trigger)) { // MJD
+            robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
             robot.tripleThreat.cmdShoot();          // once, when the trigger is first pressed // MJD
         } else if (CommonLogic.oneShotRelease(shootHeld, gp2_prev_right_trigger)) { // MJD
             robot.tripleThreat.cmdCeaseFire();      // once, when it is released // MJD

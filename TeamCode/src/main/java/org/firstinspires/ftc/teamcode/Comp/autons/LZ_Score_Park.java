@@ -110,6 +110,7 @@ public class LZ_Score_Park extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         // robot.intake.cmdIntakeForward();
         robot.launcher.cmdLauncherForward();
         auto = cmdScorePark();

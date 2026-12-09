@@ -221,6 +221,7 @@ public class LZ_1tip_combo extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         autoTimer.reset(); // MJD
         robot.limelight.armHiveBaseline(); // MJD: remember the hive now, so a tip by our partner can be seen
         robot.launcher.cmdLauncherForward();
