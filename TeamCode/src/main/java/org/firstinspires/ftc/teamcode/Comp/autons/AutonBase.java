@@ -32,6 +32,9 @@ public class AutonBase {
     public static Pose ToTopSidePose = Pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose TopflowerBackPose = Pf.of(50, 115, 90);
     public static Pose TopAfterFlowerPose = Pf.of(40, 119, 45);
+    public static Pose GDflowerpickPose = Pf.of(15,48.2,180);
+    public static Pose GDflowerbackPose = Pf.of(20, 48.2,180);
+
 
 
 
