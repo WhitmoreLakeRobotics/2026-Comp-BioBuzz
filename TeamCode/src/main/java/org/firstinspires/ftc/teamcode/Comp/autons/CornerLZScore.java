@@ -106,6 +106,7 @@ public class  CornerLZScore extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         auto = cmdLZpark();
         schedule(auto);
 

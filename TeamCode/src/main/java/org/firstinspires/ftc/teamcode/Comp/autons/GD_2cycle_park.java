@@ -175,6 +175,7 @@ public class GD_2cycle_park extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();
         auto = cmdScorePark();
