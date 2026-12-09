@@ -51,12 +51,15 @@ public class AutonBase {
 
    //Timer constants
     public static boolean AUTON_AUTO_RPM = true; // MJD: autons use the distance-based launcher RPM (set false to use the normal speed)
-    public static final double LAUNCH_TIMER = 1500.0;
+    public static final double LAUNCH_TIMER = 1500.0; // time for launching
     public static final double LAUNCH_TIMER_Ext = 1700.0;
+    public static final double SPINUP_WAIT_MAX_SEC = 3.0; // MJD: longest we wait for the launcher before firing anyway
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
     public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0
     public static double ONE_SHOT_RPM = 1700;   // lower speed for a single launch (tune in Panels)
+
+
 
 /* Changed class from Opmode to Object so these are not needed
 
