@@ -10,7 +10,7 @@ import com.pedropathing.math.Pose;
  * Turn power: + = turn left (Pedro convention).
  */
 @Configurable
-public class AutoAlign {
+public class 1AutoAlign {
 
     // ---------------- TUNABLE CONSTANTS ----------------
     public static double ALIGN_KP = 0.02;          // turn power per degree of error

@@ -106,7 +106,9 @@ public class Telop extends OpMode {
         lastTarget = target;
         poseDriveCalled = true; // MJD
         // swap for AutoRPM robot.launcher.setPoseSpeedMode(true); // MJD: go to the pose launch speed the moment the button is pressed
-        robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
+        //robot.applyAutoRpmForShot();            // MJD: old, the A/B/X/Y buttons used the distance-based RPM
+        robot.launcher.clearAutoRpm(); // MJD: A/B/X/Y use their own pose RPM, not the distance-based one
+        robot.launcher.setPoseSpeedMode(true); // MJD: go to the pose launch speed (POSE_LAUNCHER_RPM) the moment the button is pressed
         autoDriveTimer.reset(); // MJD: start the no-breakout window
         robot.intake.cmdIntakeStop(); // MJD: the drive-to-position buttons turn the intake off
         robot.overrideIntakeFull(); // MJD: so the full-sensor logic doesn't turn it back on
@@ -191,6 +193,9 @@ public class Telop extends OpMode {
         if (alignHeld && bAutoDrive) { // MJD: the trigger takes over from a drive-to-pose
             DriveToCommand.cancel(); // MJD
             bAutoDrive = false; // MJD
+        } // MJD
+        if (alignHeld) { // MJD: holding auto align also sets the launcher RPM from the distance, so it is at speed before you shoot
+            robot.updateAutoRpmFromAim(); // MJD
         } // MJD
 
         if (bAutoDrive) {
@@ -452,51 +457,6 @@ public class Telop extends OpMode {
         } // MJD
         gp2_prev_right_trigger = shootHeld; // MJD
 
-//        boolean shootHeld = gamepad2.right_trigger_pressed;
-
-//        if (shootHeld) {
-//            if(!shootAborted){
-//                robot.tripleThreat.cmdShoot();
-//            }
-//            if(robot.tripleThreat.didLastShotAbort()){
-//                shootAborted = true;
-//            }
-//            else{
-//                shootAborted = false;
-//            }
-//            if(gp2_prev_right_trigger){
-//                robot.tripleThreat.cmdCeaseFire();
-//            }
-//            gp2_prev_right_trigger = shootHeld;
-//            /* old latch version, replaced by the TripleThreat state machine:
-//            robot.launcher.cmdLauncherForward();
-
-//            // CHANGED: the at-speed check only STARTS the volley. After that, dips in RPM
-//            // (a ball loading the flywheel) no longer close the blocker.
-//            if (!volleyActive && robot.launcher.isLauncherAtSpeed()) {
-//                volleyActive = true;
-//            }
-
-//            if(volleyActive){
-//                robot.pollenBlocker.cmdOpen();
-//                robot.feeder.cmdFeederForward();
-
-
-//            }else{
-//                robot.pollenBlocker.cmdBlock();
-//                robot.feeder.cmdFeederStop();
-
-//            }
-//            */
-
-
-//        } else if (gp2_prev_right_trigger) {
-//            robot.tripleThreat.cmdCeaseFire();
-//            //volleyActive = false;
-//            //robot.pollenBlocker.cmdBlock();
-//            //robot.feeder.cmdFeederStop();
-//        }
-//        gp2_prev_right_trigger = shootHeld;
 
 
         boolean inLaunchPos = InLaunchPosition(); // MJD

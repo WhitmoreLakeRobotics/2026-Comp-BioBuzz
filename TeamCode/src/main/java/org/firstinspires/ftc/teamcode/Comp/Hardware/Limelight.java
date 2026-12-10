@@ -56,7 +56,8 @@ public class Limelight extends BaseHardware{
     private double[] alignTagField = null;         // MJD: field x,y (in) of the AIM point (the tag, or the spot behind it), last seen
     // MJD: aim BEHIND the tag. The point is moved along the tag's own direction (into the wall), which only changes
     // the aim angle when the robot is off to the side of the tag. 0 = off (aim at the tag itself).
-    public static double AIM_BEHIND_IN = 4;          // MJD: inches behind the tag face to aim at (0 = off, tune in Panels, try 4-8)
+    //public static double AIM_BEHIND_IN = 4;          // MJD: inches behind the tag face to aim at (0 = off, tune in Panels, try 4-8) // MJD: old, 4 in
+    public static double AIM_BEHIND_IN = 2;          // MJD: inches behind the tag face to aim at (0 = off, tune in Panels). Halved from 4
     public static int NORMAL_ANGLE_SOURCE = 1;       // MJD: which tag angle is the left/right turn of the tag: 0 = yaw, 1 = pitch, 2 = roll (check the telemetry)
     public static double NORMAL_SIGN = 1;            // MJD: flip to -1 if the "behind" point lands on the wrong side
     public static double BEHIND_MAX_TURN_DEG = 60;   // MJD: tag turned more than this = reading too steep to trust, aim at the tag itself
@@ -333,27 +334,6 @@ public class Limelight extends BaseHardware{
         return new double[]{tagField[0] + AIM_BEHIND_IN * dx, tagField[1] + AIM_BEHIND_IN * dy}; // MJD
     } // MJD
 
-    // MJD: remember where the closest tag with a positive ID is on the field (kept until a newer one is seen)
-    //private void updateAlignTag() { // MJD
-    //    if (robotPose == null || result == null || !result.isValid() // MJD
-    //            || result.getStaleness() > ALIGN_MAX_STALE_MS || result.getFiducialResults() == null) { // MJD
-    //        return; // MJD
-    //    } // MJD
-    //    double best = Double.MAX_VALUE; // MJD
-    //    for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
-    //        if (f.getFiducialId() <= 0) { // MJD
-    //            continue; // MJD: positive tag IDs only
-    //        } // MJD
-    //        Position p = f.getTargetPoseCameraSpace().getPosition(); // MJD
-    //        double d = Math.hypot(p.x, p.z); // MJD: closest = smallest distance
-    //        if (d < best) { // MJD
-    //            best = d; // MJD
-    //            //alignTagField = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD: old, aimed at the tag itself
-    //            alignTagRaw = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
-    //            alignTagField = aimPointBehindTag(f.getTargetPoseCameraSpace(), alignTagRaw); // MJD
-    //        } // MJD
-    //    } // MJD
-    //} // MJD
     // MJD: hive center tag pairs that sit together. Tag 31 pairs with 32, 35 with 36, 39 with 40, 43 with 44.
     private static final int[] PAIR_IDS = {31, 32, 35, 36, 39, 40, 43, 44}; // MJD
 
@@ -433,49 +413,8 @@ public class Limelight extends BaseHardware{
     //public double[] getClosestTagField() { return alignTagField; } // MJD: old
     public double[] getClosestTagField() { return alignFresh() ? alignTagField : null; } // MJD: field x,y (in) of the closest positive tag, or null
 
-    // MJD: the turn controller (getAlignTurnPower) moved to the AutoAlign class. Old version:
-    //public double getAlignTurnPower(Pose robot) {
-    //    if (alignTagField == null) { return 0; }
-    //    double desired = Math.atan2(alignTagField[1] - robot.y(), alignTagField[0] - robot.x())
-    //            + Math.PI + Math.toRadians(ALIGN_AIM_OFFSET_DEG);
-    //    double err = Math.atan2(Math.sin(desired - robot.heading()), Math.cos(desired - robot.heading()));
-    //    alignErrDeg = Math.toDegrees(err);
-    //    if (Math.abs(alignErrDeg) <= ALIGN_TOL_DEG) { return 0; }
-    //    double power = ALIGN_KP * alignErrDeg;
-    //    return Math.copySign(Math.max(ALIGN_MIN_POWER, Math.min(ALIGN_MAX_POWER, Math.abs(power))), power);
-    //}
 
     private void updateHive() { // MJD
-        // MJD: old single-tag version, kept for reference
-        //hiveNow = null; // MJD
-        //if (robotPose != null && result != null && result.isValid() && result.getFiducialResults() != null) { // MJD
-        //    for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
-        //        //if (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID) { // MJD: old, took whichever tag was first in the list, so it could be a different tag than the baseline
-        //        boolean idOk = (hiveBaseline != null && !baselinePending) // MJD: after the baseline, compare the SAME tag only
-        //                ? f.getFiducialId() == hiveBaselineId // MJD
-        //                : (HIVE_TAG_ID < 0 || f.getFiducialId() == HIVE_TAG_ID); // MJD
-        //        if (idOk) { // MJD
-        //            hiveNow = tagFieldPosition(f.getTargetPoseCameraSpace()); // MJD
-        //            hiveNowId = f.getFiducialId(); // MJD
-        //            break; // MJD
-        //        } // MJD
-        //    } // MJD
-        //} // MJD
-
-        //HiveState raw = HiveState.UNKNOWN; // MJD
-        //if (hiveNow != null) { // MJD
-        //    if (baselinePending) { // MJD
-        //        hiveBaseline = hiveNow; // MJD
-        //        hiveBaselineId = hiveNowId; // MJD
-        //        baselinePending = false; // MJD
-        //    } // MJD
-        //    if (hiveBaseline != null) { // MJD
-        //        double moved = Math.hypot(hiveNow[0] - hiveBaseline[0], hiveNow[1] - hiveBaseline[1]); // MJD
-        //        raw = (moved <= HIVE_MOVE_TOL_IN) ? HiveState.UPRIGHT : HiveState.TIPPED; // MJD
-        //        telemetry.addData("Hive moved (in)", "%.1f", moved); // MJD
-        //    } // MJD
-        //} // MJD
-
         hiveNow = null; // MJD
         double bestMoved = Double.MAX_VALUE; // MJD
         if (baselinePending && baselineEndMs > 0 && System.currentTimeMillis() > baselineEndMs) { // MJD

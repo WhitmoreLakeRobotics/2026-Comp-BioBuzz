@@ -33,9 +33,6 @@ public class GD_2tip_park extends OpMode {
     private TelemetryManager telemetryM;
     private final ElapsedTime spinTimer = new ElapsedTime(); // MJD
     private static final double HIVE_VERIFY_MAX_SEC = 1.5; // MJD: longest we wait to see the hive tip before going on anyway
-    //private static final double PICKUP_DWELL_MAX_MS = 1500.0; // MJD: after ARRIVING at the garden, wait at most this long for the intake to fill
-    //private static final double PICKUP_ARRIVE_IN = 3.0; // MJD: the garden drive counts as done when the robot is this close (inches) to the pickup pose
-    //private static final double PICKUP_TOTAL_MAX_MS = 5000.0; // MJD: safety cap for the whole pickup (drive + wait) so a stuck path can't eat the auto
     private static final double PICKUP_DRIVE_MAX_MS = 4000.0; // MJD: the drive to the garden counts as arrived when the path ends, or after this long
     private static final double PICKUP_WAIT_MAX_MS = 3000.0; // MJD: after arriving, wait at most this long for the sensors to stop the intake
     private static final double ALIGN_AUTO_TOL_DEG = 2.0; // MJD: the LT aim is done when the launcher is within this many degrees of the tag
@@ -127,10 +124,6 @@ public class GD_2tip_park extends OpMode {
     // MJD: turn in place at the LT score pose so the launcher points at the closest hive tag, then fire.
     // Uses the last tag position the Limelight saw. If no tag has been seen yet it does nothing. Ends as soon as the
     // aim is within ALIGN_AUTO_TOL_DEG (so it costs nothing when the path heading is already right) or after ALIGN_AUTO_MAX_MS.
-    //private boolean nearPickup() { // MJD: is the robot at the garden pickup pose
-    //Pose p = robot.driveTrain.getPose(); // MJD
-    //return Math.hypot(p.x() - AutonBase.GDpickupPose.x(), p.y() - AutonBase.GDpickupPose.y()) <= PICKUP_ARRIVE_IN; // MJD
-    //} // MJD
 
     protected Command cmdAimAtTag() { // MJD
         return lazy(() -> { // MJD
@@ -164,17 +157,6 @@ public class GD_2tip_park extends OpMode {
                 instant(() -> robot.limelight.armHiveBaseline()), // MJD: remember where the hive is at the first launch
                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),  // tune ms to finish all 4 pollen
                 robot.cmdCeaseFireSequence(),
-               // robot.driveTrain.cmdAtFollow(Grdnpickup()),
-                //robot.driveTrain.cmdAtFollow(GrdnpickupPth()).raceWith(waitMs(AutonBase.PICKUP_MAX_MS)),   // MJD: old. The 2 s timer started with the drive, and the arc to the garden uses most of it, so the robot left before the pollen were in
-                //// MJD: drive to the garden, THEN wait there for the intake to fill (or the dwell limit).
-                //// The drive ends when the robot is within PICKUP_ARRIVE_IN of the pickup pose. The path itself may never report "finished"
-                //// at the corner (the robot is against the wall), which kept it fighting at the corner until the 5 s cap.
-                //sequential( // MJD
-                //robot.driveTrain.cmdAtFollow(GrdnpickupPth()) // MJD
-                //.raceWith(waitUntil(() -> nearPickup())), // MJD
-                //instant(() -> spinTimer.reset()), // MJD
-                //waitUntil(() -> robot.sensors.isFull() || spinTimer.seconds() * 1000.0 >= PICKUP_DWELL_MAX_MS) // MJD
-                //).raceWith(waitMs(PICKUP_TOTAL_MAX_MS)), // MJD
                 // MJD: drive to the garden. "Arrived" = the path reached its end (PICKUP_DRIVE_MAX_MS is only a safety cap).
                 // Then HOLD the pickup pose so the robot does not back away or fight the wall, and wait up to PICKUP_WAIT_MAX_MS
                 // or until the sensors stop the intake (it is full).
@@ -183,45 +165,6 @@ public class GD_2tip_park extends OpMode {
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> !robot.intake.isCommandedOn() || robot.sensors.isFull() || spinTimer.seconds() * 1000.0 >= PICKUP_WAIT_MAX_MS), // MJD
                 robot.driveTrain.cmdAtFollow(backupPth()),
-                //waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC),
-                //conditional(// MJD
-                ////() -> robot.limelight.isHiveTipped(),   // MJD: old, a hive that was NOT seen counted as "not tipped" and we launched right away
-                //() -> !robot.limelight.isHiveUpright(), // MJD: tipped = the tag is not back in its original spot (moved OR not visible)
-                //instant(() -> { }),
-                //sequential(
-                //waitUntil(() -> robot.limelight.isHiveUpright()), // MJD
-                //conditional(
-                //() -> robot.limelight.isHiveUpright(),
-                //sequential(
-                //robot.driveTrain.cmdAtFollow(limecheck()),
-                //robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                //robot.driveTrain.cmdAtFollow(limebackontrack())
-                //),
-                //instant(() -> { })
-                //),
-                //instant(() -> { })
-                //)
-                //),
-                //instant(() -> spinTimer.reset()), // MJD: verify the hive tipped (or give up after HIVE_VERIFY_MAX_SEC)
-                ////   waitUntil(() -> robot.limelight.isHiveTipped() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD
-                //robot.driveTrain.cmdAtFollow(toscore()),
-                // MJD: hive check. The old block above had these problems: spinTimer was not reset, so the 4 s wait was already over and the
-                // check ended instantly; it had an unlimited waitUntil that could hang the auto; and after launching at LB it still ran toscore(),
-                // which starts from Backup, so the robot would drive back toward Backup.
-                // Now: wait up to HIVE_VERIFY_MAX_SEC to see the hive tag where it was at the first launch.
-                //   upright (the hive did not tip) -> go to LB, launch what we picked up, then drive on to toscore
-                //   tipped / tag not seen          -> skip the launch and drive straight to toscore
-                //instant(() -> spinTimer.reset()), // MJD
-                //waitUntil(() -> robot.limelight.isHiveUpright() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC), // MJD
-                //conditional( // MJD
-                //() -> robot.limelight.isHiveUpright(), // MJD
-                //sequential( // MJD
-                //robot.driveTrain.cmdAtFollow(limecheck()), // MJD: Backup -> LB
-                //robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD
-                //robot.driveTrain.cmdAtFollow(limebackontrack()) // MJD: LB -> toscore (already there after this)
-                //), // MJD
-                //robot.driveTrain.cmdAtFollow(toscore()) // MJD: Backup -> toscore
-                //), // MJD
                 // MJD: version 3. The camera is on the launcher side, so the hive is only in view from the LB score pose
                 // (the launcher faces it there), not from the backup pose. Drive to LB first, check the hive there,
                 // launch if it is still upright, then go on to toscore from LB either way.

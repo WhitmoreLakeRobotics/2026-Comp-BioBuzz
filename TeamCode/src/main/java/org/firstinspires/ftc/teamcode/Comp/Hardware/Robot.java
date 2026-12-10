@@ -264,10 +264,24 @@ public class Robot extends BaseHardware {
     }
 
     /** MJD: the driver asked for the intake while full (gamepad 2 B): do not stop it or restart it for this "full". */
+    /** MJD: called every loop while the auto align button is held. Sets the launcher RPM from the distance to the hive tag, so the
+     *  launcher is already at speed when you shoot. Small changes are ignored (Launcher.AUTO_RPM_MIN_CHANGE). */
+    public void updateAutoRpmFromAim() { // MJD
+        if (!Launcher.AUTO_RPM_ON_SHOT || !tripleThreat.isIdle() || !limelight.hasClosestTag()) { // MJD
+            return; // MJD
+        } // MJD
+        double[] aim = limelight.getClosestTagField(); // MJD
+        autoDistanceIn = Math.hypot(aim[0] - driveTrain.getPose().x(), aim[1] - driveTrain.getPose().y()); // MJD
+        launcher.setAutoRpm(launcher.rpmForDistance(autoDistanceIn)); // MJD
+    } // MJD
+
     /** MJD: called when the shoot trigger is pressed. Sets the launcher RPM from the distance to the hive tag right now, then the volley spins up to it.
      *  Does nothing if a volley is already running, no tag has been seen, or Launcher.AUTO_RPM_ON_SHOT is false. */
     public void applyAutoRpmForShot() { // MJD
         if (!Launcher.AUTO_RPM_ON_SHOT || !tripleThreat.isIdle() || !limelight.hasClosestTag()) { // MJD
+            return; // MJD
+        } // MJD
+        if (launcher.getAutoRpm() > 0) { // MJD: the auto align button already set the RPM, don't change the target at the trigger press
             return; // MJD
         } // MJD
         double[] aim = limelight.getClosestTagField(); // MJD
