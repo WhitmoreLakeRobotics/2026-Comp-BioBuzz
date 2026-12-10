@@ -32,8 +32,8 @@ public class AutonBase {
     public static Pose ToTopSidePose = Pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose TopflowerBackPose = Pf.of(50, 115, 90);
     public static Pose TopAfterFlowerPose = Pf.of(40, 119, 45);
-    public static Pose GDflowerpickPose = Pf.of(15,48.2,180);
-    public static Pose GDflowerbackPose = Pf.of(20, 48.2,180);
+    public static Pose GDflowerpickPose = Pf.of(15,50.2,180);
+    public static Pose GDflowerbackPose = Pf.of(24, 50.2,180);
 
 
 
@@ -60,7 +60,7 @@ public class AutonBase {
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
     public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0
-    public static double ONE_SHOT_RPM = 1700;   // lower speed for a single launch (tune in Panels)
+    public static double ONE_SHOT_RPM = 1580;   // lower speed for a single launch (tune in Panels)
 
 
 
