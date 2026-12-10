@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Comp.autons;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant; // MJD
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil; // MJD
@@ -47,8 +48,10 @@ public class GD_2cycle_park extends OpMode {
     public static Pose Backup = pf.of(14, 25.3, 270);
     public static Pose cpGDtoLTPOSE = pf.of(39, 40, 270); //naj control point to avoid parked partner
     public static Pose park = pf.of(14.2, 115, 225);
-    public static Pose flowerpickup = pf.of(46.7, 128, 90);
+    public static Pose flowerpickup = pf.of(46.7, 128, 90);//Far Flower
     // public static Pose
+    public static Pose flowerpick2 = pf.of(13.3,47.2,180);
+    public static Pose flowerback = pf.of(16, 47.2,180);
 
 
     public Path pth1Score() {
@@ -93,17 +96,24 @@ public class GD_2cycle_park extends OpMode {
         return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose);
     }
 
-    protected Command cmdRtnScoreHive1ToFlwrToHive2() {
-        return sequential(
-                robot.driveTrain.cmdAtFollow(ToLaunchA()), //naj From Gdn to Launch button A
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                //naj need to put flower ramp down here might want to spin first here so it runs straight instead of strafing
-                robot.driveTrain.cmdAtFollow(ToFlower()),
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                robot.driveTrain.cmdAtFollow(prkPth())
-        );
+    public Path Toflower(){
+        return Paths.line(flowerback,flowerpick2).linear(flowerback,flowerpick2);
 
     }
+
+    public Path flowerpickup(){
+        return Paths.line(flowerpick2,flowerback).linear(flowerpick2,flowerback);
+    }
+
+    public Path GoingfromLaunch(){
+        return Paths.line(ScorePoses.ScorePoseLT(),flowerback).linear(ScorePoses.ScorePoseLT(),flowerback);
+    }
+
+    public Path tipcheck(){
+        return Paths.line(flowerback,ScorePoses.ScorePoseLT()).linear(flowerback,ScorePoses.ScorePoseLT());
+    }
+
+
 
     protected Command cmdScorePark() {
         // MJD: the score path is only ~2 in long, so the volley used to start right after PLAY, before the
@@ -175,6 +185,7 @@ public class GD_2cycle_park extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();
         auto = cmdScorePark();

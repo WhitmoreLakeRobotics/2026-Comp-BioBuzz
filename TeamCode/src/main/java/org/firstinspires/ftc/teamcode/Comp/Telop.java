@@ -22,7 +22,7 @@ import com.pedropathing.ivy.Scheduler;
 // CHANGED: renamed so it doesn't clash with the Scrimmage TeleOp (two OpModes can't share a name).
 @TeleOp(name = "TeleOp")
 public class Telop extends OpMode {
-private TelemetryManager telemetryM;
+    private TelemetryManager telemetryM;
     private static final String TAGTeleop = "8492-Teleop";
     Robot robot = new Robot();
     private boolean debug = true;  // if debug, show telemetry with values you're interested in
@@ -32,6 +32,7 @@ private TelemetryManager telemetryM;
     private boolean gp1_prev_x = false;
     private boolean gp1_prev_y = false;
     private boolean gp1_prev_right_bumper = false;
+    private boolean autoRpmPrevBtn = false; // MJD
     private boolean gp1_prev_left_bumper = false;
     private boolean gp1_prev_dpad_up = false;
     private boolean gp1_prev_dpad_down = false;
@@ -86,10 +87,10 @@ private TelemetryManager telemetryM;
     public static final PoseFactory Pf = PoseFactory.degrees();
     private static final double InLaunchPosition = 3.5;
 
-    private boolean InLaunchPosition(){
+    private boolean InLaunchPosition() {
         Pose p = robot.driveTrain.getPose();
-        for(Pose target: new Pose[]{ScorePoses.ScorePoseLB(), ScorePoses.ScorePoseRB(), ScorePoses.ScorePoseLT(), ScorePoses.ScorePoseRT()}){
-            if(Math.hypot(p.x() - target.x(), p.y() - target.y()) <= InLaunchPosition){
+        for (Pose target : new Pose[]{ScorePoses.ScorePoseLB(), ScorePoses.ScorePoseRB(), ScorePoses.ScorePoseLT(), ScorePoses.ScorePoseRT()}) {
+            if (Math.hypot(p.x() - target.x(), p.y() - target.y()) <= InLaunchPosition) {
                 return true;
             }
         }
@@ -97,21 +98,22 @@ private TelemetryManager telemetryM;
 
     }
 
-    private void goHold(Pose target, boolean SpinLauncher ){
+    private void goHold(Pose target, boolean SpinLauncher) {
         if (DriveToCommand != null && DriveToCommand.isScheduled()) {
             DriveToCommand.cancel();
         }
-            DriveToCommand = robot.driveTrain.cmdHoldPos(target);
-            lastTarget = target;
-            poseDriveCalled = true; // MJD
-            robot.launcher.setPoseSpeedMode(true); // MJD: go to the pose launch speed the moment the button is pressed
-            autoDriveTimer.reset(); // MJD: start the no-breakout window
-            robot.intake.cmdIntakeStop(); // MJD: the drive-to-position buttons turn the intake off
-            robot.overrideIntakeFull(); // MJD: so the full-sensor logic doesn't turn it back on
-            Scheduler.schedule(DriveToCommand);
-            if (SpinLauncher) {
-                robot.launcher.cmdLauncherForward();
-            }
+        DriveToCommand = robot.driveTrain.cmdHoldPos(target);
+        lastTarget = target;
+        poseDriveCalled = true; // MJD
+        // swap for AutoRPM robot.launcher.setPoseSpeedMode(true); // MJD: go to the pose launch speed the moment the button is pressed
+        robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
+        autoDriveTimer.reset(); // MJD: start the no-breakout window
+        robot.intake.cmdIntakeStop(); // MJD: the drive-to-position buttons turn the intake off
+        robot.overrideIntakeFull(); // MJD: so the full-sensor logic doesn't turn it back on
+        Scheduler.schedule(DriveToCommand);
+        if (SpinLauncher) {
+            robot.launcher.cmdLauncherForward();
+        }
 
     }
 
@@ -127,7 +129,7 @@ private TelemetryManager telemetryM;
 
         // CHANGED: autonomousEndPose is null if TeleOp runs without Auto first, so use a fallback.
         Pose startPose = OpModeStorage.EndPose;
-       // telemetryM.addData("startPose in tele init", startPose);
+        // telemetryM.addData("startPose in tele init", startPose);
         if (startPose == null) {
             startPose = new Pose(8, 8, 8);   // TODO: set a real default start pose
         }
@@ -168,12 +170,22 @@ private TelemetryManager telemetryM;
         */
 
 
-
-
-        if (CommonLogic.oneShot(gamepad1.a,gp1_prev_a)){goHold(ScorePoses.ScorePoseLB(),true); bAutoDrive = true;}
-        if (CommonLogic.oneShot(gamepad1.b,gp1_prev_b)){goHold(ScorePoses.ScorePoseRB(),true); bAutoDrive = true;}
-        if (CommonLogic.oneShot(gamepad1.y,gp1_prev_y)){goHold(ScorePoses.ScorePoseRT(),true); bAutoDrive = true;}
-        if (CommonLogic.oneShot(gamepad1.x,gp1_prev_x)){goHold(ScorePoses.ScorePoseLT(),true); bAutoDrive = true;}
+        if (CommonLogic.oneShot(gamepad1.a, gp1_prev_a)) {
+            goHold(ScorePoses.ScorePoseLB(), true);
+            bAutoDrive = true;
+        }
+        if (CommonLogic.oneShot(gamepad1.b, gp1_prev_b)) {
+            goHold(ScorePoses.ScorePoseRB(), true);
+            bAutoDrive = true;
+        }
+        if (CommonLogic.oneShot(gamepad1.y, gp1_prev_y)) {
+            goHold(ScorePoses.ScorePoseRT(), true);
+            bAutoDrive = true;
+        }
+        if (CommonLogic.oneShot(gamepad1.x, gp1_prev_x)) {
+            goHold(ScorePoses.ScorePoseLT(), true);
+            bAutoDrive = true;
+        }
 
         boolean alignHeld = gamepad1.left_trigger_pressed; // MJD: auto align to the closest positive AprilTag
         if (alignHeld && bAutoDrive) { // MJD: the trigger takes over from a drive-to-pose
@@ -184,30 +196,28 @@ private TelemetryManager telemetryM;
         if (bAutoDrive) {
             //if((CommonLogic.DeadBand(gamepad1.left_stick_x) != 0.0) || (CommonLogic.DeadBand(gamepad1.left_stick_y) != 0.0) || (CommonLogic.DeadBand(gamepad1.right_stick_x) != 0.0)){   // MJD: old, broke out instantly
             // MJD: sticks only break out once the delay has passed, so you can press A/B/X/Y with the sticks still held
-            if(autoDriveTimer.seconds() >= AUTO_DRIVE_BREAKOUT_DELAY_SEC && ((CommonLogic.DeadBand(gamepad1.left_stick_x) != 0.0) || (CommonLogic.DeadBand(gamepad1.left_stick_y) != 0.0) || (CommonLogic.DeadBand(gamepad1.right_stick_x) != 0.0))){ // MJD
+            if (autoDriveTimer.seconds() >= AUTO_DRIVE_BREAKOUT_DELAY_SEC && ((CommonLogic.DeadBand(gamepad1.left_stick_x) != 0.0) || (CommonLogic.DeadBand(gamepad1.left_stick_y) != 0.0) || (CommonLogic.DeadBand(gamepad1.right_stick_x) != 0.0))) { // MJD
                 DriveToCommand.cancel();
-             bAutoDrive = false;
+                bAutoDrive = false;
             }
 
-       
 
-
-        }else if (alignHeld && robot.limelight.hasClosestTag()) { // MJD: sticks still drive, the turn is automatic
+        } else if (alignHeld && robot.limelight.hasClosestTag()) { // MJD: sticks still drive, the turn is automatic
             robot.driveTrain.cmdTeleOpAutoTurn( // MJD
                     CommonLogic.joyStickMath(gamepad1.left_stick_y * -1), // MJD
                     CommonLogic.joyStickMath(gamepad1.left_stick_x * -1), // MJD
                     //robot.limelight.getAlignTurnPower(robot.driveTrain.getPose()), // MJD: old, moved to AutoAlign
                     robot.autoAlign.getTurnPower(robot.driveTrain.getPose(), robot.limelight.getClosestTagField()), // MJD
                     driveSpeed); // MJD
-        }else{
+        } else {
 
 
-                robot.driveTrain.cmdTeleOp(
-                        CommonLogic.joyStickMath(gamepad1.left_stick_y * -1),
-                        CommonLogic.joyStickMath(gamepad1.left_stick_x * -1),
-                        CommonLogic.joyStickMath(gamepad1.right_stick_x * -1),
-                        driveSpeed
-                );
+            robot.driveTrain.cmdTeleOp(
+                    CommonLogic.joyStickMath(gamepad1.left_stick_y * -1),
+                    CommonLogic.joyStickMath(gamepad1.left_stick_x * -1),
+                    CommonLogic.joyStickMath(gamepad1.right_stick_x * -1),
+                    driveSpeed
+            );
 
 
         }
@@ -262,9 +272,10 @@ private TelemetryManager telemetryM;
         // DONE (3): the Launcher and Feeder classes print their own states; the debug block adds the at-speed flags.
         // CHANGED: the shoot block moved to gamepad 2. The old gamepad 1 version is kept here, commented out.
 
-      boolean shootHeld1 = gamepad1.right_trigger_pressed; // MJD
+        boolean shootHeld1 = gamepad1.right_trigger_pressed; // MJD
 
         if (CommonLogic.oneShot(shootHeld1, gp1_prev_right_trigger)) { // MJD
+            robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
             robot.tripleThreat.cmdShoot();          // once, when the trigger is first pressed // MJD
         } else if (CommonLogic.oneShotRelease(shootHeld1, gp1_prev_right_trigger)) { // MJD
             robot.tripleThreat.cmdCeaseFire();      // once, when it is released // MJD
@@ -296,12 +307,12 @@ private TelemetryManager telemetryM;
 
         }
 
-        if ((gamepad1.dpad_up)){
+        if ((gamepad1.dpad_up)) {
             driveSpeed = robot.driveTrain.FASTSPEED;
 
         }
 
-        if ((gamepad1.dpad_down)){
+        if ((gamepad1.dpad_down)) {
             driveSpeed = robot.driveTrain.MORNINGSPEED;
 
         }
@@ -311,8 +322,7 @@ private TelemetryManager telemetryM;
         }
 
 
-
-        if ((gamepad1.back)){
+        if ((gamepad1.back)) {
             robot.driveTrain.resetDriveHeading();
 
         }
@@ -323,8 +333,12 @@ private TelemetryManager telemetryM;
 //       }
 
 
-
         //gamepad2
+
+        //if (CommonLogic.oneShot(gamepad2.back, autoRpmPrevBtn)) { // MJD: old, gamepad 2 back toggled the distance-based RPM. Now the shoot trigger does it
+        //    robot.setAutoRpmEnabled(!robot.autoRpmEnabled); // MJD
+        //} // MJD
+        autoRpmPrevBtn = gamepad2.back; // MJD
 
         if ((gamepad2.b)) {
             robot.intake.cmdIntakeForward();
@@ -368,7 +382,6 @@ private TelemetryManager telemetryM;
         intakeReversePrev = reverseHeld; // MJD
 
 
-
         // CHANGED: x is now a full stop: launcher off, feeder off, blocker closed,
         // and any shot in progress is cancelled. (Before it left the blocker where it was.)
         if ((gamepad2.x)) {
@@ -399,25 +412,25 @@ private TelemetryManager telemetryM;
 
         }
 
-        if ((gamepad2.dpad_up)){
+        if ((gamepad2.dpad_up)) {
             robot.flower_ramp.cmdUp();
 
 
         }
-        if ((gamepad2.dpad_down)){
+        if ((gamepad2.dpad_down)) {
             robot.flower_ramp.cmdDown();
         }
 
         // CHANGED: manual blocker override. It only acts while the trigger is held (open) and
         // once on release (close), and only while TripleThreat is idle. Before, the else branch
         // ran every loop and kept closing the blocker, which cancelled the shoot sequence.
-        boolean  blockerOverrideHeld = gamepad2.left_trigger > 0.6;
+        boolean blockerOverrideHeld = gamepad2.left_trigger > 0.6;
 
         if (robot.tripleThreat.isIdle()) {
-            if (blockerOverrideHeld){
+            if (blockerOverrideHeld) {
                 robot.pollenBlocker.cmdOpen();
 
-            }else if (gp2_prev_left_trigger){
+            } else if (gp2_prev_left_trigger) {
                 robot.pollenBlocker.cmdBlock();
             }
         }
@@ -432,6 +445,7 @@ private TelemetryManager telemetryM;
         boolean shootHeld = gamepad2.right_trigger_pressed; // MJD
 
         if (CommonLogic.oneShot(shootHeld, gp2_prev_right_trigger)) { // MJD
+            robot.applyAutoRpmForShot();            // MJD: set the launcher RPM from the distance first
             robot.tripleThreat.cmdShoot();          // once, when the trigger is first pressed // MJD
         } else if (CommonLogic.oneShotRelease(shootHeld, gp2_prev_right_trigger)) { // MJD
             robot.tripleThreat.cmdCeaseFire();      // once, when it is released // MJD
@@ -476,7 +490,6 @@ private TelemetryManager telemetryM;
 //            */
 
 
-
 //        } else if (gp2_prev_right_trigger) {
 //            robot.tripleThreat.cmdCeaseFire();
 //            //volleyActive = false;
@@ -484,9 +497,6 @@ private TelemetryManager telemetryM;
 //            //robot.feeder.cmdFeederStop();
 //        }
 //        gp2_prev_right_trigger = shootHeld;
-
-
-
 
 
         boolean inLaunchPos = InLaunchPosition(); // MJD
@@ -510,7 +520,7 @@ private TelemetryManager telemetryM;
             telemetry.addData("Robot X (in)", "%.1f", p.x());
             telemetry.addData("Robot Y (in)", "%.1f", p.y());
             telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(p.heading()));
-            telemetry.addData("Battery Voltage","%.2f", robot.launcher.getBatteryVoltage());
+            telemetry.addData("Battery Voltage", "%.2f", robot.launcher.getBatteryVoltage());
             // CHANGED: at-speed flags and blocker state (the parts already print their own states).
             telemetry.addData("Launcher at speed", robot.launcher.isLauncherAtSpeed());
             telemetry.addData("Feeder at speed", robot.feeder.isFeederAtSpeed());

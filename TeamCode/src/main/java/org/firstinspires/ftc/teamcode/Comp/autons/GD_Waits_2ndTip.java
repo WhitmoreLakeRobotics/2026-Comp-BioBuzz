@@ -125,6 +125,7 @@ public class GD_Waits_2ndTip extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         autoTimer.reset();
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();

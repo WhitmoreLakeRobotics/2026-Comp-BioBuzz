@@ -41,6 +41,8 @@ public class Robot extends BaseHardware {
     // MJD: intake stop when both sensors see pollen
     private boolean fullHandled = false;   // MJD: already dealt with the current "full"
     private boolean stoppedByFull = false; // MJD: the intake was stopped because it was full
+    public boolean autoRpmEnabled = false; // MJD: launcher RPM from the distance to the hive tag (Telop toggles it with gamepad 2 back)
+    private double autoDistanceIn = 0; // MJD: robot to the aim point (telemetry)
     public boolean autoRestartIntake = true; // MJD: true = the intake restarts by itself when the sensors clear (autons). Telop sets this false: after a full stop the driver turns it on (gamepad 2 B)
     public PollenPusher pollenPusher = new PollenPusher();
 
@@ -189,6 +191,14 @@ public class Robot extends BaseHardware {
         telemetry.addData("Intake commanded on / reverse / state", "%b / %b / %s", intake.isCommandedOn(), intake.isCommandedReverse(), intake.getIntakeState()); // MJD
         limelight.setRobotPose(driveTrain.getPose()); // MJD: so the hive tag can be placed on the field
         limelight.loop();
+        // MJD: auto RPM. Only while TripleThreat is idle, so the speed never changes in the middle of a volley.
+        if (autoRpmEnabled && tripleThreat.isIdle() && limelight.hasClosestTag()) { // MJD
+            double[] aim = limelight.getClosestTagField(); // MJD
+            autoDistanceIn = Math.hypot(aim[0] - driveTrain.getPose().x(), aim[1] - driveTrain.getPose().y()); // MJD
+            launcher.setAutoRpm(launcher.rpmForDistance(autoDistanceIn)); // MJD
+        } // MJD
+        telemetry.addData("Auto RPM on / dist (in) / rpm", "%b / %.1f / %.0f", autoRpmEnabled, autoDistanceIn, launcher.getAutoRpm()); // MJD
+        telemetry.addData("Auto RPM gates: enabled / TripleThreat idle / tag known", "%b / %b / %b", autoRpmEnabled, tripleThreat.isIdle(), limelight.hasClosestTag()); // MJD
         flower_ramp.loop();
         //sensors.loop();
         sensors.loop(); // MJD
@@ -254,6 +264,23 @@ public class Robot extends BaseHardware {
     }
 
     /** MJD: the driver asked for the intake while full (gamepad 2 B): do not stop it or restart it for this "full". */
+    /** MJD: called when the shoot trigger is pressed. Sets the launcher RPM from the distance to the hive tag right now, then the volley spins up to it.
+     *  Does nothing if a volley is already running, no tag has been seen, or Launcher.AUTO_RPM_ON_SHOT is false. */
+    public void applyAutoRpmForShot() { // MJD
+        if (!Launcher.AUTO_RPM_ON_SHOT || !tripleThreat.isIdle() || !limelight.hasClosestTag()) { // MJD
+            return; // MJD
+        } // MJD
+        double[] aim = limelight.getClosestTagField(); // MJD
+        autoDistanceIn = Math.hypot(aim[0] - driveTrain.getPose().x(), aim[1] - driveTrain.getPose().y()); // MJD
+        launcher.setAutoRpmNow(launcher.rpmForDistance(autoDistanceIn)); // MJD
+    } // MJD
+
+    /** MJD: turn the distance-based launcher RPM on or off. Off goes back to the normal / pose speed. */
+    public void setAutoRpmEnabled(boolean on) { // MJD
+        autoRpmEnabled = on; // MJD
+        if (!on) { launcher.clearAutoRpm(); } // MJD
+    } // MJD
+
     public void overrideIntakeFull() {
         fullHandled = true;
         stoppedByFull = false;
