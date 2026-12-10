@@ -241,8 +241,7 @@ public class GD_States_Solo_2tip extends OpMode {
                 ), //naj end detour for flower pickup
                 // MJD: LB -> ToTopSidePose, same for both outcomes{
 
-                //robot.driveTrain.cmdAtFollow(ToLaunch()), // go to the center launch pose in front of top hive
-                // changed path to launch from flower
+               // go from the topside pose to front of flower and launch from there then PU and launch this flower's pollen
                 robot.cmdDown(),
                 robot.driveTrain.cmdAtFollow(TopsideToscoreFromFlower()), // go to the front of flower pose in front of top hive
                 //naj waiting until either the hive is upright or the time is up This is on the 'top' side
@@ -280,7 +279,8 @@ public class GD_States_Solo_2tip extends OpMode {
                                         }) // MJD: not enough time, skip the flower cycle
                                 )), // MJD: ends the inner conditional and the launch sequence
                         instant(() -> {})),
-                 // naj no need to avoid flower now robot.driveTrain.cmdAtFollow(flowerback()), //naj to avoid bumping into the flower
+                // end topside flower launch sequence
+                // if we have enough time pickup the flower near the garden
                 conditional(  () ->  timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                       sequential(
                               robot.driveTrain.cmdAtFollow(pthflowerpickup2()),
