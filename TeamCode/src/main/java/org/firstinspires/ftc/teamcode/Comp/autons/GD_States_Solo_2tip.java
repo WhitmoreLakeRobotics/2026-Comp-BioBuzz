@@ -72,6 +72,7 @@ public class GD_States_Solo_2tip extends OpMode {
     public static Pose GD_flower_prePickup = pf.of(24, 51, 180);
     public static Pose GD_flower_pickup = pf.of(15, 51, 180);
     public static Pose GDFlowerPosepickup= pf.of(15, 35, 160);
+    public static Pose CPTop2Bottom = pf.of(26, 100, 0);
 
 
     public Path pth1Score() {
@@ -136,7 +137,7 @@ public class GD_States_Solo_2tip extends OpMode {
         return Paths.curve(ScoreLZFlowerPose, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj we should be going from score to front of flower to park
     }
     public Path pthflowerpickup2(){
-        return Paths.line(AfterFlowerp, GD_flower_prePickup).linear(AfterFlowerp,GD_flower_prePickup);
+        return Paths.curve(ScoreLZFlowerPose, CPTop2Bottom, GD_flower_prePickup).linear(ScoreLZFlowerPose,GD_flower_prePickup);
     }
     public Path pthflowerpickup(){
         return Paths.line(GD_flower_prePickup,GD_flower_pickup).linear(GD_flower_prePickup,GD_flower_pickup);
@@ -241,13 +242,13 @@ public class GD_States_Solo_2tip extends OpMode {
                 ), //naj end detour for flower pickup
                 // MJD: LB -> ToTopSidePose, same for both outcomes{
 
-               // go from the topside pose to front of flower and launch from there then PU and launch this flower's pollen
+               // go from the topside pose to front of topside flower and launch from there then PU and launch this flower's pollen
                 robot.cmdDown(),
                 robot.driveTrain.cmdAtFollow(TopsideToscoreFromFlower()), // go to the front of flower pose in front of top hive
                 //naj waiting until either the hive is upright or the time is up This is on the 'top' side
-                //cmdAimAtTag(), // MJD: turn the launcher onto the hive FIRST so the camera can see it
-                instant(() -> spinTimer.reset()), // MJD
+                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.limelight.isSideTagSeen() || timeLeftSec() <= PARK_TIME_LEFT_SEC), //|| spinTimer.seconds() > SIDE_TAG_WAIT_MAX_SEC), // MJD
+                cmdAimAtTag(),
                 conditional(  //NAJ Tag Exp launching gd pu to top hive then process flower
                         () -> robot.limelight.isSideTagSeen() && timeLeftSec() >= PARK_TIME_LEFT_SEC, //NAJ Tag Exp // MJD
                         sequential( //NAJ Tag Exp  Standard launch sequence
@@ -264,7 +265,7 @@ public class GD_States_Solo_2tip extends OpMode {
                                                 instant(() -> robot.intake.cmdIntakeStop()), // MJD: stop the intake, as cmdIntakeatSpeed used to
                                                 robot.driveTrain.cmdAtFollow(flowerback2()),
                                                 robot.cmdUp(),
-                                                robot.driveTrain.cmdAtFollow(Toscore2()),
+                                               // robot.driveTrain.cmdAtFollow(Toscore2()),
                                                 conditional( // naj
                                                         () -> robot.limelight.isSideTagSeen(), // naj check if hive tipped
                                                         sequential( // naj
@@ -281,9 +282,10 @@ public class GD_States_Solo_2tip extends OpMode {
                         instant(() -> {})),
                 // end topside flower launch sequence
                 // if we have enough time pickup the flower near the garden
-                conditional(  () ->  timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
+                conditional(  () -> !robot.sensors.isFull() && timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                       sequential(
                               robot.driveTrain.cmdAtFollow(pthflowerpickup2()),
+                             // cmdTempDrive(null, AutonBase.GDflowerbackPose),
                               robot.cmdDown(),
                               instant(() -> robot.intake.cmdIntakeForward()),
                               robot.driveTrain.cmdAtFollow(pthflowerpickup()),

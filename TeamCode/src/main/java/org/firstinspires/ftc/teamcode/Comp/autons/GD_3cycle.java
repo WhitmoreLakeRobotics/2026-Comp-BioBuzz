@@ -25,6 +25,8 @@ import org.firstinspires.ftc.teamcode.Comp.Hardware.Robot;
 import org.firstinspires.ftc.teamcode.Comp.Hardware.ScorePoses;
 import org.firstinspires.ftc.teamcode.Comp.pedro.Constants;
 
+import kotlin.sequences.Sequence;
+
 @Autonomous(name = "GD_3cycle", group = "")
 public class GD_3cycle extends OpMode {
 // processes the gd side like solo 2 tip but only launches from LZtopside if it is needed on the topside
@@ -266,27 +268,32 @@ public class GD_3cycle extends OpMode {
 // naj topside helper check is done. If time left return to bottom side and Launch
                 conditional(() -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                         sequential(
-                                cmdTempDrive(ScorePoses.ScorePoseLT(), ScorePoses.ScorePoseLB()),
-                                instant(() -> spinTimer.reset()),
-                                waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
-                                conditional( // this is Topside check
-                                        () -> robot.limelight.isSideTagSeen(),  //NAJ Topside hive is still up, launch what you have
-                                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), // MJD:
+                                conditional( // naj if intake full go back to front to launch if intake empty make detour PU Gd Flower
+                                        () -> robot.sensors.isFull() && timeLeftSec() > PARK_TIME_LEFT_SEC,
+                                        sequential(
+                                                cmdTempDrive(ScorePoses.ScorePoseLT(), ScorePoses.ScorePoseLB()),
+                                                instant(() -> spinTimer.reset()),
+                                                waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
+                                                conditional( // this is bottom side 2nd check
+                                                        () -> robot.limelight.isSideTagSeen(),  //NAJ Topside hive is still up, launch what you have
+                                                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), // MJD:
+                                                        instant(() -> {
+                                                        }))),
                                         instant(() -> {
                                         }))), // MJD: tipped or tag not seen, skip the launch
-                        robot.driveTrain.cmdAtFollow(fromScoreLT2Park())
-                ),
-                // if we have enough time pickup the flower near the garden
-                conditional(() -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
+                        robot.driveTrain.cmdAtFollow(fromScoreLT2Park())), //out of time, go park
+
+                // if we have enough time pickup the flower near the garden if the intake is not full
+                conditional(() -> !robot.sensors.isFull() && timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                         sequential(
-                                cmdTempDrive(ScorePoses.ScorePoseLT(), AutonBase.GDflowerbackPose),
+                                cmdTempDrive(null, AutonBase.GDflowerbackPose),
+                                robot.cmdDown(),
                                 instant(() -> robot.intake.cmdIntakeForward()),
                                 //robot.cmdIntakeatSpeed(),   // MJD: old, intake forward + a 4000 ms wait + stop. That wait ran before the Ramp_TIMER wait below, so the robot sat ~5.25 s at the flower
                                 cmdTempDrive(AutonBase.GDflowerbackPose, AutonBase.GDflowerpickPose),
                                 waitMs(AutonBase.Ramp_TIMER), // MJD: the intake runs during this wait, ~1.25 s at the flower instead of ~5.25 s
                                 instant(() -> robot.intake.cmdIntakeStop()), // MJD: stop the intake, as cmdIntakeatSpeed used to
                                 cmdTempDrive(AutonBase.GDflowerpickPose, AutonBase.GDflowerbackPose),
-                                robot.cmdUp(),
                                 robot.cmdUp(),
                                 robot.driveTrain.cmdAtFollow(pthpark3())),
 

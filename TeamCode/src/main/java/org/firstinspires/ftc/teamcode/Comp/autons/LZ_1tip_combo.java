@@ -93,7 +93,7 @@ public class LZ_1tip_combo extends OpMode {
     }
 
     public Path Score2() {
-        return Paths.line(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose);
+        return Paths.line(AutonBase.TopFrontFlowerPose, AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose);
     }
 
     public Path parkFromScore() { // MJD: park straight from the first score pose when there is no time for the flower cycle
@@ -186,7 +186,7 @@ public class LZ_1tip_combo extends OpMode {
                                 robot.cmdCeaseFireSequence()
                         ),
                         // robot.driveTrain.cmdAtFollow(parkFromScore()) // MJD: no time for the flower, park from here - naj the paths are now the same
-                        robot.driveTrain.cmdAtFollow(park())
+
 
                 ),
                 robot.driveTrain.cmdAtFollow(park()), // MJD: park from the score pose
