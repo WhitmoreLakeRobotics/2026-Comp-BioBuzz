@@ -181,14 +181,14 @@ public class LZ_1tip_combo extends OpMode {
                                         () -> robot.limelight.isSideTagSeen(),
                                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
                                         instant(() -> {
-                                        })
+                                        }))
                                 ),
                                 robot.cmdCeaseFireSequence()
                         ),
                         // robot.driveTrain.cmdAtFollow(parkFromScore()) // MJD: no time for the flower, park from here - naj the paths are now the same
 
 
-                ),
+
                 robot.driveTrain.cmdAtFollow(park()), // MJD: park from the score pose
                 robot.cmdTripleThreatStop(), // MJD
                 robot.cmdStopIntakeFeeder() // MJD
