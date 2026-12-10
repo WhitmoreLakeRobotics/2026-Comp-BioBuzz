@@ -42,6 +42,7 @@ public class Robot extends BaseHardware {
     private boolean fullHandled = false;   // MJD: already dealt with the current "full"
     private boolean stoppedByFull = false; // MJD: the intake was stopped because it was full
     public boolean autoRestartIntake = true; // MJD: true = the intake restarts by itself when the sensors clear (autons). Telop sets this false: after a full stop the driver turns it on (gamepad 2 B)
+    public PollenPusher pollenPusher = new PollenPusher();
 
 
     /**
@@ -126,6 +127,11 @@ public class Robot extends BaseHardware {
         shotBlocker.telemetry = this.telemetry;
         shotBlocker.init();
 
+
+        pollenPusher.hardwareMap = this.hardwareMap;
+        pollenPusher.telemetry = this.telemetry;
+        pollenPusher.init();
+
     }
 
     @Override
@@ -143,6 +149,7 @@ public class Robot extends BaseHardware {
         flower_ramp.init_loop();
         //sensors.init_loop();
         shotBlocker.init_loop();
+        pollenPusher.init_loop();
 
     }
 
@@ -161,6 +168,7 @@ public class Robot extends BaseHardware {
         flower_ramp.start();
         //sensors.start();
         shotBlocker.start();
+        pollenPusher.start();
     }
 
     @Override
@@ -186,6 +194,7 @@ public class Robot extends BaseHardware {
         sensors.loop(); // MJD
         handleIntakeFull(); // MJD
         shotBlocker.loop();
+        pollenPusher.loop();
     }
 
     /**
@@ -210,6 +219,7 @@ public class Robot extends BaseHardware {
        // sensors.stop();
         sensors.stop(); // MJD
         shotBlocker.stop();
+        pollenPusher.stop();
     }
 
     // ---------------- INTAKE FULL (MJD) ----------------
