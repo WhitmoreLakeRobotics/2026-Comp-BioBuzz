@@ -32,6 +32,9 @@ public class AutonBase {
     public static Pose ToTopSidePose = Pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose TopflowerBackPose = Pf.of(50, 115, 90);
     public static Pose TopAfterFlowerPose = Pf.of(40, 119, 45);
+    public static Pose GDflowerpickPose = Pf.of(15,48.2,180);
+    public static Pose GDflowerbackPose = Pf.of(20, 48.2,180);
+
 
 
 
@@ -51,12 +54,15 @@ public class AutonBase {
 
    //Timer constants
     public static boolean AUTON_AUTO_RPM = true; // MJD: autons use the distance-based launcher RPM (set false to use the normal speed)
-    public static final double LAUNCH_TIMER = 1500.0;
+    public static final double LAUNCH_TIMER = 1500.0; // time for launching
     public static final double LAUNCH_TIMER_Ext = 1700.0;
+    public static final double SPINUP_WAIT_MAX_SEC = 3.0; // MJD: longest we wait for the launcher before firing anyway
     public static final double PICKUP_MAX_MS = 2000.0;
     public static final double Ramp_TIMER = 750.0;
     public static final double HIVE_VERIFY_MAX_SEC = 1.0; //naj 1.5 to 1.0
     public static double ONE_SHOT_RPM = 1700;   // lower speed for a single launch (tune in Panels)
+
+
 
 /* Changed class from Opmode to Object so these are not needed
 

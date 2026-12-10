@@ -40,7 +40,7 @@ public class GD_States_Solo_2tip extends OpMode {
     //private static final double PICKUP_WAIT_MAX_MS = 3000.0; // MJD: old
     private static final double PICKUP_WAIT_MAX_MS = 1500.0; // MJD: shorter wait at the garden
     private static final double SIDE_TAG_WAIT_MAX_SEC = 1.0; // MJD: after turning to the hive at LT, wait at most this long to see a tag
-    private static final double FLOWER_CYCLE_MIN_SEC = 10.0; // MJD: only start the flower cycle if more than this is left after the first LT volley
+    private static final double FLOWER_CYCLE_MIN_SEC = 6.0; // MJD: only start the flower cycle if more than this is left after the first LT volley
     // MJD: after arriving, wait at most this long for the sensors to stop the intake
     private static final double ALIGN_AUTO_TOL_DEG = 2.0; // MJD: the LT aim is done when the launcher is within this many degrees of the tag
     private static final double ALIGN_AUTO_MAX_MS = 1000.0; // MJD: never spend longer than this turning to the tag
@@ -123,7 +123,7 @@ public class GD_States_Solo_2tip extends OpMode {
     }
 
     public Path Toscore2() {
-       // naj changed to launch from flower return Paths.line(flowerBack, AutonBase.LZscoreCenterPose).linear(flowerBack, AutonBase.LZscoreCenterPose);
+        // naj changed to launch from flower return Paths.line(flowerBack, AutonBase.LZscoreCenterPose).linear(flowerBack, AutonBase.LZscoreCenterPose);
         return Paths.line(flowerBack, ScoreLZFlowerPose).linear(flowerBack, ScoreLZFlowerPose);
     }
 
@@ -151,7 +151,15 @@ public class GD_States_Solo_2tip extends OpMode {
         return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose);
     }
 
-  */
+     */
+// naj this is for dynamic paths
+    public Command cmdTempDrive(Pose from, Pose to) {
+        if (from == null) {
+            return lazy(() -> robot.driveTrain.cmdAtFollow(
+                    Paths.line(robot.driveTrain.getPose(), to).linear(robot.driveTrain.getPose(), to)));
+        }
+        return robot.driveTrain.cmdAtFollow(Paths.line(from, to).linear(from, to));
+    }
 
     // MJD: turn in place at the LT score pose so the launcher points at the closest hive tag, then fire.
     // Uses the last tag position the Limelight saw. If no tag has been seen yet it does nothing. Ends as soon as the
@@ -200,7 +208,7 @@ public class GD_States_Solo_2tip extends OpMode {
                 robot.driveTrain.cmdAtFollow(GrdnpickupPth()).raceWith(waitMs(PICKUP_DRIVE_MAX_MS)), // MJD
                 lazy(() -> robot.driveTrain.cmdHoldPos(robot.driveTrain.getPose())), // MJD: hold wherever the robot actually stopped
                 instant(() -> spinTimer.reset()), // MJD
-             //   waitUntil(() -> !robot.intake.isCommandedOn() || robot.sensors.isFull() || spinTimer.seconds() * 1000.0 >= PICKUP_WAIT_MAX_MS), // MJD
+                //   waitUntil(() -> !robot.intake.isCommandedOn() || robot.sensors.isFull() || spinTimer.seconds() * 1000.0 >= PICKUP_WAIT_MAX_MS), // MJD
                 robot.driveTrain.cmdAtFollow(backupPth()),
 
 
@@ -212,27 +220,43 @@ public class GD_States_Solo_2tip extends OpMode {
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
-                        robot.cmdLaunchVolley(2000), // MJD: launch what we picked up, from LB
+                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), // MJD: launch what we picked up, from LB
                         instant(() -> {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
-                robot.driveTrain.cmdAtFollow(limebackontrack()), // MJD: LB -> ToTopSidePose, same for both outcomes
+                conditional( // naj if intake empty make detour PU Gd Flower
+                        () -> !robot.sensors.isFull() && timeLeftSec() > PARK_TIME_LEFT_SEC,
+                        sequential(
+                                robot.cmdDown(),
+                                cmdTempDrive(ScorePoses.ScorePoseLB(), AutonBase.GDflowerbackPose),
+                                instant(() -> robot.intake.cmdIntakeForward()),
+                                //robot.cmdIntakeatSpeed(),   // MJD: old, intake forward + a 4000 ms wait + stop. That wait ran before the Ramp_TIMER wait below, so the robot sat ~5.25 s at the flower
+                                cmdTempDrive(AutonBase.GDflowerbackPose, AutonBase.GDflowerpickPose),
+                                waitMs(AutonBase.PICKUP_MAX_MS), // MJD: the intake runs during this wait, ~1.25 s at the flower instead of ~5.25 s
+                                instant(() -> robot.intake.cmdIntakeStop()), // MJD: stop the intake, as cmdIntakeatSpeed used to
+                                cmdTempDrive(AutonBase.GDflowerpickPose, AutonBase.GDflowerbackPose),
+                                robot.cmdUp(),
+                                cmdTempDrive(AutonBase.GDflowerbackPose, ToTopSidePose)),
+                        robot.driveTrain.cmdAtFollow(limebackontrack())
+                ), //naj end detour for flower pickup
+                // MJD: LB -> ToTopSidePose, same for both outcomes{
+
                 //robot.driveTrain.cmdAtFollow(ToLaunch()), // go to the center launch pose in front of top hive
                 // changed path to launch from flower
                 robot.cmdDown(),
-                robot.driveTrain.cmdAtFollow(TopsideToscoreFromFlower()), // go to the center launch pose in front of top hive
+                robot.driveTrain.cmdAtFollow(TopsideToscoreFromFlower()), // go to the front of flower pose in front of top hive
                 //naj waiting until either the hive is upright or the time is up This is on the 'top' side
                 cmdAimAtTag(), // MJD: turn the launcher onto the hive FIRST so the camera can see it
                 instant(() -> spinTimer.reset()), // MJD
-                waitUntil(() -> robot.limelight.isSideTagSeen() || timeLeftSec() <= PARK_TIME_LEFT_SEC || spinTimer.seconds() > SIDE_TAG_WAIT_MAX_SEC), // MJD
+                waitUntil(() -> robot.limelight.isSideTagSeen() || timeLeftSec() <= PARK_TIME_LEFT_SEC), //|| spinTimer.seconds() > SIDE_TAG_WAIT_MAX_SEC), // MJD
                 conditional(  //NAJ Tag Exp launching gd pu to top hive then process flower
-                        () -> robot.limelight.isSideTagSeen() && timeLeftSec() > PARK_TIME_LEFT_SEC, //NAJ Tag Exp // MJD
+                        () -> robot.limelight.isSideTagSeen() && timeLeftSec() >= PARK_TIME_LEFT_SEC, //NAJ Tag Exp // MJD
                         sequential( //NAJ Tag Exp  Standard launch sequence
                                 robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD
                                 conditional( // MJD: only start the flower cycle if there is time to finish it and park
                                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD
                                         sequential( // MJD
-                                             //  robot.driveTrain.cmdAtFollow(flowerback()),
+                                                //  robot.driveTrain.cmdAtFollow(flowerback()),
                                                 robot.cmdDown(),
                                                 instant(() -> robot.intake.cmdIntakeForward()), // MJD: intake is already at speed when we get to the flower
                                                 robot.driveTrain.cmdAtFollow(flower()),
@@ -245,12 +269,15 @@ public class GD_States_Solo_2tip extends OpMode {
                                                 conditional( // naj
                                                         () -> robot.limelight.isSideTagSeen(), // naj check if hive tipped
                                                         sequential( // naj
-                                                cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
-                                                //        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
-                                                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)
-                                                        ), // MJD: end of the flower cycle
-                                                        instant(() -> {}))), //naj ends conditional after flower pu
-                                        instant(() -> {}) // MJD: not enough time, skip the flower cycle
+                                                                cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
+                                                                //        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
+                                                                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
+                                                        instant(() -> {
+
+                                                        })
+                                                )), //naj ends conditional after flower pu
+                                        instant(() -> {
+                                        }) // MJD: not enough time, skip the flower cycle
                                 )), // MJD: ends the inner conditional and the launch sequence
                         instant(() -> {})),
                  // naj no need to avoid flower now robot.driveTrain.cmdAtFollow(flowerback()), //naj to avoid bumping into the flower
