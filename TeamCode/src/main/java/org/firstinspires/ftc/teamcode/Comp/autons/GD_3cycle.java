@@ -140,7 +140,7 @@ public class GD_3cycle extends OpMode {
 
     public Path Path2Prk() {
         //  return Paths.curve(AfterFlowerp, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj
-        return Paths.curve(ScoreLZFlowerPose, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj we should be going from score to front of flower to park
+        return Paths.curve(ScorePoses.ScorePoseLT(), CPpark, AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose); //naj we should be going from score to front of flower to park
     }
 
     public Path pthflowerpickup2() {
@@ -253,7 +253,7 @@ public class GD_3cycle extends OpMode {
                 ), //naj end detour for flower pickup
                 // MJD: LB -> ToTopSidePose, same for both outcomes{
 
-                cmdTempDrive(robot.driveTrain.getPose(), ScorePoses.ScorePoseLT()), //naj no matter where we are go to the LT score pose
+                cmdTempDrive(null, ScorePoses.ScorePoseLT()), //naj no matter where we are go to the LT score pose
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // this is Topside hive tipped check
@@ -267,6 +267,7 @@ public class GD_3cycle extends OpMode {
                 conditional(() -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                         sequential(
                                 cmdTempDrive(ScorePoses.ScorePoseLT(), ScorePoses.ScorePoseLB()),
+                                instant(() -> spinTimer.reset()),
                                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                                 conditional( // this is Topside check
                                         () -> robot.limelight.isSideTagSeen(),  //NAJ Topside hive is still up, launch what you have
@@ -278,12 +279,14 @@ public class GD_3cycle extends OpMode {
                 // if we have enough time pickup the flower near the garden
                 conditional(() -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC,
                         sequential(
-                                robot.driveTrain.cmdAtFollow(pthflowerpickup2()),
-                                robot.cmdDown(),
+                                cmdTempDrive(ScorePoses.ScorePoseLT(), AutonBase.GDflowerbackPose),
                                 instant(() -> robot.intake.cmdIntakeForward()),
-                                robot.driveTrain.cmdAtFollow(pthflowerpickup()),
-                                waitMs(AutonBase.Ramp_TIMER),
-                                robot.driveTrain.cmdAtFollow(pthflowerback()),
+                                //robot.cmdIntakeatSpeed(),   // MJD: old, intake forward + a 4000 ms wait + stop. That wait ran before the Ramp_TIMER wait below, so the robot sat ~5.25 s at the flower
+                                cmdTempDrive(AutonBase.GDflowerbackPose, AutonBase.GDflowerpickPose),
+                                waitMs(AutonBase.Ramp_TIMER), // MJD: the intake runs during this wait, ~1.25 s at the flower instead of ~5.25 s
+                                instant(() -> robot.intake.cmdIntakeStop()), // MJD: stop the intake, as cmdIntakeatSpeed used to
+                                cmdTempDrive(AutonBase.GDflowerpickPose, AutonBase.GDflowerbackPose),
+                                robot.cmdUp(),
                                 robot.cmdUp(),
                                 robot.driveTrain.cmdAtFollow(pthpark3())),
 
