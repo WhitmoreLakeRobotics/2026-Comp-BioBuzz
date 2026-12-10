@@ -405,6 +405,7 @@ public class Telop extends OpMode {
         // so they can't fight the launch sequence.
         if (gamepad2.left_bumper && robot.tripleThreat.isIdle()) {
             robot.feeder.cmdFeederForward();
+            //robot.pollenPusher.cmdUp();
         }
 
         // CHANGED: feeder backward while held (the TODO "map a button to cmdFeederBackward").
