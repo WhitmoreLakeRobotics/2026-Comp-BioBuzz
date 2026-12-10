@@ -71,6 +71,7 @@ public class GD_States_Solo_2tip extends OpMode {
     public static Pose ScoreLZFlowerPose = pf.of(52, 124, 100);
     public static Pose GD_flower_prePickup = pf.of(24, 48, 0);
     public static Pose GD_flower_pickup = pf.of(17.5, 48, 0);
+    public static Pose GDFlowerPosepickup= pf.of(15, 35, 160);
 
 
     public Path pth1Score() {
@@ -105,7 +106,7 @@ public class GD_States_Solo_2tip extends OpMode {
     public Path ToLaunch() {
         return Paths.line(ToTopSidePose, AutonBase.LZscoreCenterPose).linear(ToTopSidePose, AutonBase.LZscoreCenterPose);
     }
-public Path TopsideToscoreFromFlower(){
+    public Path TopsideToscoreFromFlower(){
         return Paths.line(ToTopSidePose, ScoreLZFlowerPose).linear(ToTopSidePose, ScoreLZFlowerPose);
 
 }
@@ -133,6 +134,18 @@ public Path TopsideToscoreFromFlower(){
     public Path Path2Prk() {
       //  return Paths.curve(AfterFlowerp, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj
         return Paths.curve(ScoreLZFlowerPose, CPpark, AutonBase.GDparkPose).linear(AutonBase.LZparkPose, AutonBase.GDparkPose); //naj we should be going from score to front of flower to park
+    }
+    public Path pthflowerpickup2(){
+        return Paths.line(AfterFlowerp, GD_flower_prePickup).linear(AfterFlowerp,GD_flower_prePickup);
+    }
+    public Path pthflowerpickup(){
+        return Paths.line(GD_flower_prePickup,GD_flower_pickup).linear(GD_flower_prePickup,GD_flower_pickup);
+    }
+    public Path pthflowerback(){
+        return Paths.line(GD_flower_pickup,GD_flower_prePickup).linear(GD_flower_pickup,GD_flower_prePickup);
+    }
+    public Path pthpark3(){
+        return Paths.line(GD_flower_prePickup, AutonBase.GDparkPose).linear(GD_flower_prePickup, AutonBase.GDparkPose);
     }
  /*   public Path prkPth(){
         return Paths.line(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose).linear(ScorePoses.ScorePoseLT(), AutonBase.GDparkPose);
@@ -234,18 +247,24 @@ public Path TopsideToscoreFromFlower(){
                                                         sequential( // naj
                                                 cmdAimAtTag(), // MJD: turn the launcher onto the hive tag at LT
                                                 //        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER)), //naj
-                                                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)), // MJD: end of the flower cycle
-                                                        instant(() -> {
-
-                                                                })
-                                                )), //naj ends conditional after flower pu
-                                        instant(() -> {
-                                        }) // MJD: not enough time, skip the flower cycle
+                                                robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER)
+                                                        ), // MJD: end of the flower cycle
+                                                        instant(() -> {}))), //naj ends conditional after flower pu
+                                        instant(() -> {}) // MJD: not enough time, skip the flower cycle
                                 )), // MJD: ends the inner conditional and the launch sequence
-                        instant(() -> {
-                        })),
+                        instant(() -> {})),
                  // naj no need to avoid flower now robot.driveTrain.cmdAtFollow(flowerback()), //naj to avoid bumping into the flower
-                robot.driveTrain.cmdAtFollow(Path2Prk()),
+                conditional(  () ->  timeLeftSec() > PARK_TIME_LEFT_SEC,
+                      sequential(
+                              robot.cmdDown(),
+                              robot.driveTrain.cmdAtFollow(pthflowerpickup2()),
+                              robot.driveTrain.cmdAtFollow(pthflowerpickup()),
+                              instant(() -> robot.intake.cmdIntakeForward()),
+                              robot.driveTrain.cmdAtFollow(pthflowerback()),
+                              robot.cmdUp(),
+                              robot.driveTrain.cmdAtFollow(pthpark3())),
+
+                robot.driveTrain.cmdAtFollow(Path2Prk())),
                 robot.cmdTripleThreatStop(),
                 // robot.driveTrain.cmdHoldPos(park),
                 robot.cmdStopIntakeFeeder()

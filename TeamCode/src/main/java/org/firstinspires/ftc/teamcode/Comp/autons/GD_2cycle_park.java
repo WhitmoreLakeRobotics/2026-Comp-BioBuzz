@@ -48,7 +48,7 @@ public class GD_2cycle_park extends OpMode {
     public static Pose Backup = pf.of(14, 25.3, 270);
     public static Pose cpGDtoLTPOSE = pf.of(39, 40, 270); //naj control point to avoid parked partner
     public static Pose park = pf.of(14.2, 115, 225);
-    public static Pose flowerpickup = pf.of(46.7, 128, 90);
+    public static Pose flowerpickup = pf.of(46.7, 128, 90);//Far Flower
     // public static Pose
     public static Pose flowerpick2 = pf.of(13.3,47.2,180);
     public static Pose flowerback = pf.of(16, 47.2,180);
@@ -113,31 +113,7 @@ public class GD_2cycle_park extends OpMode {
         return Paths.line(flowerback,ScorePoses.ScorePoseLT()).linear(flowerback,ScorePoses.ScorePoseLT());
     }
 
-    protected Command cmdRtnScoreHive1ToFlwrToHive2() {
-        return sequential(
-                robot.driveTrain.cmdAtFollow(ToLaunchA()), //naj From Gdn to Launch button A
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                //naj need to put flower ramp down here might want to spin first here so it runs straight instead of strafing
-                robot.driveTrain.cmdAtFollow(ToFlower()),
-                robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                robot.cmdCeaseFireSequence(),
-                robot.driveTrain.cmdAtFollow(GoingfromLaunch()),
-                robot.driveTrain.cmdAtFollow(Toflower()),
-                robot.driveTrain.cmdAtFollow(flowerpickup()),
-                robot.driveTrain.cmdAtFollow(tipcheck()),
-                instant(() -> spinTimer.reset()),
-                waitUntil(() -> robot.limelight.isHiveTipped()),
-               /* conditional(
-                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
-                        robot.cmdCeaseFireSequence(),
-                        instant(() -> {})
-                ),
-                
-                */
-                robot.driveTrain.cmdAtFollow(prkPth())
-        );
 
-    }
 
     protected Command cmdScorePark() {
         // MJD: the score path is only ~2 in long, so the volley used to start right after PLAY, before the
