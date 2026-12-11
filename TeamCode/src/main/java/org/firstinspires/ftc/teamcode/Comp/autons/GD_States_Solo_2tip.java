@@ -70,7 +70,7 @@ public class GD_States_Solo_2tip extends OpMode {
     public static Pose CPpark = pf.of(33, 84, 23);
     public static Pose ScoreLZFlowerPose = pf.of(52, 124, 100);
     public static Pose GD_flower_prePickup = pf.of(24, 51, 180);
-    public static Pose GD_flower_pickup = pf.of(15, 51, 180);
+    public static Pose GD_flower_pickup = pf.of(14, 51, 180);  //x was 15
     public static Pose GDFlowerPosepickup= pf.of(15, 35, 160);
     public static Pose CPTop2Bottom = pf.of(26, 100, 0);
 

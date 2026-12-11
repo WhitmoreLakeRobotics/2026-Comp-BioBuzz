@@ -8,7 +8,7 @@ import com.pedropathing.math.Pose;
 public class ScorePoses  {
     private static final PoseFactory pf = PoseFactory.degrees();
 
-    public static double LT_X = 30,LT_Y = 129, LT_Heading = 130;
+    public static double LT_X = 30,LT_Y = 129, LT_Heading = 128;//head was 130
     public static double RT_X = 86.5, RT_Y = 131, RT_Heading = 58; // y was 124
     public static double LB_X = 29.5, LB_Y = 19, LB_Heading = 231; //y was 15, h was 238, 230
 
