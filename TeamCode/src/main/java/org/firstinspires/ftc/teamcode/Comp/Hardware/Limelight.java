@@ -353,12 +353,16 @@ public class Limelight extends BaseHardware{
                 || result.getStaleness() > ALIGN_MAX_STALE_MS || result.getFiducialResults() == null) { // MJD
             return; // MJD
         } // MJD
+        int[] allowed = ALIGN_USE_SIDE_TAGS ? expectedSideTags() : null; //naj for use in teleop
         double best = Double.MAX_VALUE; // MJD
         LLResultTypes.FiducialResult closest = null; // MJD
         for (LLResultTypes.FiducialResult f : result.getFiducialResults()) { // MJD
             if (f.getFiducialId() <= 0) { // MJD
                 continue; // MJD: positive tag IDs only
             } // MJD
+            if (allowed != null && !inList(f.getFiducialId(), allowed)) { //naj for use in teleop
+                continue; // tag isn't on the hive face we should be aiming at from here
+            }
             Position p = f.getTargetPoseCameraSpace().getPosition(); // MJD
             double d = Math.hypot(p.x, p.z); // MJD: closest = smallest distance
             if (d < best) { // MJD
@@ -518,10 +522,20 @@ public class Limelight extends BaseHardware{
         for (int x : list) { if (x == id) return true; } //NAJ Tag Exp
         return false; //NAJ Tag Exp
     } //NAJ Tag Exp
+    // NAJ Tag Exp: hive tags that make sense from where the robot is; null = no preference (middle band or no pose)
+    private int[] expectedSideTags() { //naj for use in teleop
+        if (robotPose == null) return null;
+        if (robotPose.y() > ROBOT_TOP_LIMIT) return TOP_TAG_IDS;
+        if (robotPose.y() < ROBOT_BOTTOM_LIMIT) return BOTTOM_TAG_IDS;
+        return null;
+    }
+    public static boolean ALIGN_USE_SIDE_TAGS = true; // turn the filter off in Panels if it misbehaves
 
     private void updateSideTags() { //NAJ Tag Exp
         //NAJ Tag Exp 1. Which list applies, based on where the robot is
-        int[] expected = null; //NAJ Tag Exp
+        //int[] expected = null; //NAJ Tag Exp
+        int[] expected = expectedSideTags(); //NAJ Tag Exp changed for use with teleop too
+
         if (robotPose != null) { //NAJ Tag Exp
             if (robotPose.y() > ROBOT_TOP_LIMIT ) expected = TOP_TAG_IDS;  //NAJ Tag Exp
             else if (robotPose.y() < ROBOT_BOTTOM_LIMIT) expected = BOTTOM_TAG_IDS;  //NAJ Tag Exp
