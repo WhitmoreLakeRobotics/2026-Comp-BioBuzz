@@ -238,10 +238,10 @@ public class GD_3cycle extends OpMode {
                         instant(() -> {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
-                conditional( // naj if intake empty make detour PU Gd Flower
+             /*   conditional( // naj if intake empty make detour PU Gd Flower
                         () -> !robot.sensors.isFull() && timeLeftSec() > PARK_TIME_LEFT_SEC,
                         sequential(
-                                robot.cmdDown(),
+                              robot.cmdDown(),
                                 cmdTempDrive(ScorePoses.ScorePoseLB(), AutonBase.GDflowerbackPose),
                                 instant(() -> robot.intake.cmdIntakeForward()),
                                 //robot.cmdIntakeatSpeed(),   // MJD: old, intake forward + a 4000 ms wait + stop. That wait ran before the Ramp_TIMER wait below, so the robot sat ~5.25 s at the flower
@@ -252,7 +252,7 @@ public class GD_3cycle extends OpMode {
                                 robot.cmdUp(),
                                 cmdTempDrive(AutonBase.GDflowerbackPose, ToTopSidePose)),
                         robot.driveTrain.cmdAtFollow(limebackontrack())
-                ), //naj end detour for flower pickup
+                ), //naj end detour for flower pickup*/
                 // MJD: LB -> ToTopSidePose, same for both outcomes{
 
                 cmdTempDrive(null, ScorePoses.ScorePoseLT()), //naj no matter where we are go to the LT score pose
