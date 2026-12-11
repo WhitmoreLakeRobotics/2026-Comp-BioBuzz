@@ -21,15 +21,30 @@ public class Launcher extends BaseHardware {
     // ---------------- TUNABLE CONSTANTS ----------------
     public static double LAUNCHER_RPM = 1675;
     public static double POSE_LAUNCHER_RPM = 1725;     // MJD: speed used when a drive-to-pose was called and the light is green (tune!)
+    // MJD: ---------------- AUTO RPM FROM DISTANCE ----------------
+    // Distance (inches, robot to the aim point behind the hive tag) -> launcher RPM, straight lines between the points.
+    // Below the first / above the last point it holds that point's RPM. Keep the distances in increasing order.
+    // All four RPMs start at the normal speed, so nothing changes until you measure them on the field and type them in (Panels).
+    //public static double AUTO_D1_IN = 40, AUTO_D2_IN = 70, AUTO_D3_IN = 100, AUTO_D4_IN = 130; // MJD: old placeholders
+    // MJD: measured 1.2 m @ 1550, 1.4 m @ 1625, 1.5 m @ 1650 (camera distance to the tag). In inches (x 39.37) plus ~4 in because this distance is to the aim point 4 in behind the tag.
+    //public static double AUTO_D1_IN = 51.2, AUTO_D2_IN = 59.1, AUTO_D3_IN = 63.1, AUTO_D4_IN = 130; // MJD: D4 is a placeholder, measure a far shot
+    // MJD: added 1.72 m @ 1725 (67.7 in + 4 = 71.7 in)
+    public static double AUTO_D1_IN = 51.2, AUTO_D2_IN = 59.1, AUTO_D3_IN = 63.1, AUTO_D4_IN = 71.7; // MJD
+    //public static double AUTO_R1 = 1675, AUTO_R2 = 1675, AUTO_R3 = 1675, AUTO_R4 = 1675; // MJD: old placeholders
+    //public static double AUTO_R1 = 1550, AUTO_R2 = 1625, AUTO_R3 = 1650, AUTO_R4 = 1650; // MJD: R4 holds the last measured speed until a far shot is measured
+    public static double AUTO_R1 = 1550, AUTO_R2 = 1625, AUTO_R3 = 1650, AUTO_R4 = 1725; // MJD
+    public static boolean AUTO_RPM_ON_SHOT = true;     // MJD: teleop: pressing the shoot trigger sets the RPM from the distance first
+    public static double AUTO_RPM_MIN_CHANGE = 15;     // MJD: ignore distance noise smaller than this (RPM), so the target does not jitter
     public static int RPM_OFFSET = 0;                  // added to LAUNCHER_RPM (trim from Panels)
     public static double RPM_TOLERANCE = 100;           // "at speed" window around the target RPM
     public static double AT_SPEED_HOLD_SEC = 0.15;     // RPM must stay in tolerance this long
     public static double OFF_RPM_THRESHOLD = 50;       // |RPM| below this counts as stopped
 
     // ---------------- PID CONSTANTS ----------------
-    public static double LAUNCHER_KP = 0.00354375; //was 0.00135
+    public static double LAUNCHER_KP = 0.00375; //was 0.00135
     public static double LAUNCHER_KI = 0.00000005;            // still unused
-    public static double LAUNCHER_KD = 0.000004;
+    public static double LAUNCHER_KD = 0.000009
+            ;
     public static double LAUNCHER_KF = 0.0003113303245;  // feedforward per RPM was 0.0004166672, 0.0003426606575
 
     private static final double TICKS_PER_REV = 28;    // motor-shaft encoder; change if geared
@@ -123,6 +138,9 @@ public class Launcher extends BaseHardware {
         if (rpmOverride > 0) { //naj
             return rpmOverride;  //naj one-launch speed wins over normal/pose speed
         } //naj
+        if (autoRpm > 0) { // MJD: speed from the distance to the hive tag
+            return autoRpm + RPM_OFFSET; // MJD
+        } // MJD
         return (poseSpeedMode ? POSE_LAUNCHER_RPM : LAUNCHER_RPM) + RPM_OFFSET; // MJD
     } // MJD
 
@@ -259,6 +277,49 @@ public class Launcher extends BaseHardware {
 
 
 
+
+    // MJD: ---------------- AUTO RPM ----------------
+    private double autoRpm = 0; // MJD: 0 = off
+
+    /** MJD: RPM for a distance in inches, from the table above (straight lines between the points, flat outside them). */
+    public double rpmForDistance(double in) { // MJD
+        double[] d = {AUTO_D1_IN, AUTO_D2_IN, AUTO_D3_IN, AUTO_D4_IN}; // MJD
+        double[] r = {AUTO_R1, AUTO_R2, AUTO_R3, AUTO_R4}; // MJD
+        if (in <= d[0]) { return r[0]; } // MJD
+        for (int k = 1; k < d.length; k++) { // MJD
+            if (in <= d[k]) { // MJD
+                double span = d[k] - d[k - 1]; // MJD
+                double f = (span <= 0) ? 1.0 : (in - d[k - 1]) / span; // MJD
+                return r[k - 1] + f * (r[k] - r[k - 1]); // MJD
+            } // MJD
+        } // MJD
+        return r[d.length - 1]; // MJD
+    } // MJD
+
+    /** MJD: use this RPM (from the distance). Small changes are ignored so the target does not jitter. */
+    public void setAutoRpm(double rpm) { // MJD
+        if (rpm <= 0) { clearAutoRpm(); return; } // MJD
+        if (autoRpm == 0 || Math.abs(rpm - autoRpm) >= AUTO_RPM_MIN_CHANGE) { // MJD
+            autoRpm = rpm; // MJD
+            retarget(); // MJD
+        } // MJD
+    } // MJD
+
+    /** MJD: set the auto RPM right now, no matter how small the change (used when the shoot trigger is pressed). */
+    public void setAutoRpmNow(double rpm) { // MJD
+        if (rpm <= 0) { return; } // MJD
+        autoRpm = rpm; // MJD
+        retarget(); // MJD
+    } // MJD
+
+    public void clearAutoRpm() { // MJD
+        if (autoRpm != 0) { // MJD
+            autoRpm = 0; // MJD
+            retarget(); // MJD
+        } // MJD
+    } // MJD
+
+    public double getAutoRpm() { return autoRpm; } // MJD
 
     /** Run at a custom RPM until clearRpmOverride() is called. */
     public void cmdsetRpmOverride(double rpm) {

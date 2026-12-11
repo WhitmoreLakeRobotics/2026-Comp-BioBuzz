@@ -95,6 +95,7 @@ public class GD1cycle_Park extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         robot.launcher.cmdLauncherForward();
         auto = Onecycle();
         schedule(auto);

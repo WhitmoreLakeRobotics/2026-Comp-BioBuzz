@@ -64,7 +64,7 @@ public class GD_Solo_2tip extends OpMode {
     public static Pose Backup = pf.of(14, 25.3, 270);
     public static Pose park = pf.of(14.2, 115, 225);
     public static Pose flowerpickup = pf.of(49.7, 130, 90); //naj y: 129 -> 130 as it didn't go deep enough
-    public static Pose ToTopSidePose = pf.of(32, 90, 270); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
+    public static Pose ToTopSidePose = pf.of(32, 90, 90); //naj renamed and adjusted y 83 to 90 as it was clipping the corner of the hive structure
     public static Pose flowerBack = pf.of(50, 115, 90);
     public static Pose AfterFlowerp = pf.of(40, 119, 45);
     public static Pose CPpark = pf.of(33, 84, 23);
@@ -184,7 +184,7 @@ public class GD_Solo_2tip extends OpMode {
                 robot.driveTrain.cmdAtFollow(backupPth()),
 
 
-                // MJD: version 3. The camera is on the launcher side, so the hive is only in view from the LB score pose
+
                 // (the launcher faces it there), not from the backup pose. Drive to LB first, check the hive there,
                 // launch if it is still upright launch the GD pollen, then go on to ToTopSidePose and launch from LB either way.
                 robot.driveTrain.cmdAtFollow(limecheck()), // MJD: Backup -> LB
@@ -192,7 +192,7 @@ public class GD_Solo_2tip extends OpMode {
                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),  //NAJ Tag Exp // MJD: wait up to 2 s to see the hive tag where it was
                 conditional( // MJD
                         () -> robot.limelight.isSideTagSeen(),  //NAJ Tag Exp // MJD: upright = the hive did not tip
-                        robot.cmdLaunchVolley(2000), // MJD: launch what we picked up, from LB
+                        robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER), // MJD: launch what we picked up, from LB
                         instant(() -> {
                         }) // MJD: tipped or tag not seen, skip the launch
                 ), // MJD
@@ -269,6 +269,7 @@ public class GD_Solo_2tip extends OpMode {
     public void start() {
         autoTimer.reset(); //naj
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         robot.launcher.cmdLauncherForward();
         robot.intake.cmdIntakeForward();
         auto = cmdScorePark();

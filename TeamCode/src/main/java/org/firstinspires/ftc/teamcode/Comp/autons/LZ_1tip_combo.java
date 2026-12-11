@@ -49,11 +49,7 @@ public class LZ_1tip_combo extends OpMode {
     private static final Pose CP_Avoid_FlowerPose = pf.of(56, 112, 90);  //naj control point to get around flower
     public static final Pose flwrpickup = pf.of(46, 129, 90);
 
-//<<<<<<< Updated upstream
 /* naj changing to autonbase poses
-=======
-
->>>>>>> Stashed changes
     public Path Score1(){
         return Paths.line(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose,AutonBase.LZscoreCenterPose);
     }
@@ -79,8 +75,9 @@ public class LZ_1tip_combo extends OpMode {
     public Path Score1() {
         return Paths.line(AutonBase.LZstartPose, AutonBase.LZscoreCenterPose).linear(AutonBase.LZstartPose, AutonBase.LZscoreCenterPose);
     }
+
     public Path shake1() {
-        return Paths.line(AutonBase.LZscoreCenterPose,AutonBase.LZstartPose).linear(AutonBase.LZscoreCenterPose,AutonBase.LZstartPose);
+        return Paths.line(AutonBase.LZscoreCenterPose, AutonBase.LZstartPose).linear(AutonBase.LZscoreCenterPose, AutonBase.LZstartPose);
     }
 
     public Path Flower2pickup() {
@@ -96,7 +93,7 @@ public class LZ_1tip_combo extends OpMode {
     }
 
     public Path Score2() {
-        return Paths.line(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose);
+        return Paths.line(AutonBase.TopFrontFlowerPose, AutonBase.LZscoreCenterPose).linear(AutonBase.TopflowerBackPose, AutonBase.LZscoreCenterPose);
     }
 
     public Path parkFromScore() { // MJD: park straight from the first score pose when there is no time for the flower cycle
@@ -157,41 +154,41 @@ public class LZ_1tip_combo extends OpMode {
                 robot.driveTrain.cmdAtFollow(Score1()),
                 robot.driveTrain.cmdAtFollow(shake1()),
                 robot.driveTrain.cmdAtFollow(Score1()),
+                cmdAimAtTag(),
                 instant(() -> spinTimer.reset()), // MJD
                 waitUntil(() -> robot.launcher.isLauncherAtSpeed() || spinTimer.seconds() > SPINUP_WAIT_MAX_SEC), // MJD: the score path is short, let the launcher get up to speed
-               // robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), //naj first launch
+                // robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER_Ext), //naj first launch
 
                 robot.cmdLaunchVolleyAtRPM(AutonBase.ONE_SHOT_RPM, AutonBase.LAUNCH_TIMER), // MJD: end of the flower cycle
 
-        robot.cmdCeaseFireSequence(),
+                robot.cmdCeaseFireSequence(),
                 conditional( // MJD: only do the flower cycle if there is time to finish it and park
                         () -> timeLeftSec() > FLOWER_CYCLE_MIN_SEC, // MJD
                         sequential( // MJD
-                               parallel( //run both at the same time
-                                        robot.driveTrain.cmdAtFollow(Flower2pickup()),
-                                       robot.cmdDown() // MJD: ramp down for the flower
-                               ),
+                                robot.driveTrain.cmdAtFollow(Flower2pickup()),
+                                robot.cmdDown() // MJD: ramp down for the flower
+                                ,
                                 robot.driveTrain.cmdAtFollow(flwrpickup1()),
                                 waitMs(AutonBase.Ramp_TIMER), // MJD: the intake runs while we sit at the flower
                                 instant(() -> robot.intake.cmdIntakeStop()), // MJD
                                 robot.driveTrain.cmdAtFollow(backup()),
                                 robot.cmdUp(), // MJD: ramp back up
                                 robot.driveTrain.cmdAtFollow(Score2()),
-                                //cmdAimAtTag(), // MJD: turn to the hive FIRST so the camera can see it
+                                cmdAimAtTag(), // MJD: turn to the hive FIRST so the camera can see it
                                 instant(() -> spinTimer.reset()), // MJD: was never reset, so the wait below ended at once
                                 waitUntil(() -> robot.limelight.isSideTagSeen() || spinTimer.seconds() > HIVE_VERIFY_MAX_SEC),
                                 conditional(
                                         () -> robot.limelight.isSideTagSeen(),
                                         robot.cmdLaunchVolley(AutonBase.LAUNCH_TIMER),
                                         instant(() -> {
-                                        })
+                                        }))
                                 ),
                                 robot.cmdCeaseFireSequence()
                         ),
                         // robot.driveTrain.cmdAtFollow(parkFromScore()) // MJD: no time for the flower, park from here - naj the paths are now the same
-                        robot.driveTrain.cmdAtFollow(park())
 
-                ),
+
+
                 robot.driveTrain.cmdAtFollow(park()), // MJD: park from the score pose
                 robot.cmdTripleThreatStop(), // MJD
                 robot.cmdStopIntakeFeeder() // MJD
@@ -221,10 +218,11 @@ public class LZ_1tip_combo extends OpMode {
     @Override
     public void start() {
         robot.start();
+        robot.setAutoRpmEnabled(AutonBase.AUTON_AUTO_RPM); // MJD: distance-based launcher RPM
         autoTimer.reset(); // MJD
         robot.limelight.armHiveBaseline(); // MJD: remember the hive now, so a tip by our partner can be seen
         robot.launcher.cmdLauncherForward();
-       // robot.intake.cmdIntakeForward();
+        // robot.intake.cmdIntakeForward();
         auto = cmdRunComb();
         schedule(auto);
     }
