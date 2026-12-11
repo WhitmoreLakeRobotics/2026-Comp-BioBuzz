@@ -24,9 +24,7 @@ public class ScorePoses  {
     public static Pose ScorePoseRT(){
         return pf.of(RT_X, RT_Y,RT_Heading);
     }  //Right Top
-    public static Pose ScorePoseLB(){
-        return pf.of(LB_X, LB_Y,LB_Heading);
-    } //Left Bottom
+    public static Pose ScorePoseLB(){return pf.of(LB_X, LB_Y,LB_Heading);} //Left Bottom
     public static Pose ScorePoseRB(){
         return pf.of(RB_X, RB_Y,RB_Heading);
     } //Right Bottom
